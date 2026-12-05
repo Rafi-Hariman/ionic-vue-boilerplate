@@ -1,0 +1,123 @@
+<template>
+  <IonMenu class="side-menu" :content-id="contentId" :menu-id="`${role}-menu`" :swipe-gesture="false" type="reveal">
+    <IonContent>
+      <aside class="side-content" aria-label="Sidebar">
+        <header>
+          <p class="brand">{{ appConfig.name }}</p>
+          <p>{{ role === 'admin' ? 'Administrasi' : 'Ruang responden' }}</p>
+        </header>
+        <nav aria-label="Navigasi utama" class="menu-main">
+          <RouterLink
+            v-for="item in mainItems"
+            :key="item.id"
+            :to="item.path"
+            :class="{ active: isNavigationActive(route.path, item) }"
+            :aria-current="isNavigationActive(route.path, item) ? 'page' : undefined"
+          >
+            <IonIcon
+              :icon="isNavigationActive(route.path, item) ? item.icon : item.outlineIcon"
+              aria-hidden="true"
+            /><span>{{ item.label }}</span>
+          </RouterLink>
+        </nav>
+        <div class="menu-bottom">
+          <nav v-if="profile" aria-label="Akun">
+            <RouterLink
+              :to="profile.path"
+              :class="{ active: isNavigationActive(route.path, profile) }"
+              :aria-current="isNavigationActive(route.path, profile) ? 'page' : undefined"
+            >
+              <IonIcon
+                :icon="isNavigationActive(route.path, profile) ? profile.icon : profile.outlineIcon"
+                aria-hidden="true"
+              /><span>{{ profile.label }}</span>
+            </RouterLink>
+          </nav>
+          <LogoutButton />
+        </div>
+      </aside>
+    </IonContent>
+  </IonMenu>
+</template>
+<script setup lang="ts">
+import { IonContent, IonIcon, IonMenu } from '@ionic/vue';
+import { computed } from 'vue';
+import { RouterLink, useRoute } from 'vue-router';
+import LogoutButton from './LogoutButton.vue';
+import { appConfig } from '@/config/app';
+import { isNavigationActive, navigation } from '@/config/navigation';
+import type { Role } from '@/types';
+const props = defineProps<{ role: Role; contentId: string }>();
+const route = useRoute();
+const mainItems = computed(() => navigation[props.role].filter((item) => item.id !== 'profile'));
+const profile = computed(() => navigation[props.role].find((item) => item.id === 'profile'));
+</script>
+<style scoped>
+.side-menu {
+  --width: 264px;
+  --min-width: 264px;
+  --max-width: 264px;
+  --border: 0;
+}
+ion-content {
+  --background: var(--app-surface);
+}
+.side-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: max(36px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+}
+header {
+  padding: 0 16px 32px;
+}
+header p {
+  margin: 6px 0 0;
+  color: var(--app-muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+header .brand {
+  color: var(--app-text);
+  font-size: 22px;
+  font-weight: 700;
+}
+nav {
+  display: grid;
+  gap: 8px;
+}
+a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: var(--app-radius-pill);
+  color: var(--app-muted);
+  text-decoration: none;
+}
+a:hover,
+a.active {
+  color: var(--app-brand-strong);
+  background: var(--app-brand-soft);
+}
+a.active {
+  font-weight: 700;
+}
+ion-icon {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+}
+.menu-bottom {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 32px;
+}
+@media (max-width: 991px) {
+  .side-menu {
+    display: none;
+  }
+}
+</style>
