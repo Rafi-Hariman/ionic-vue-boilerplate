@@ -30,7 +30,7 @@ test('logs in both roles, restores on refresh and restricts role routes', async 
   await page.getByRole('button', { name: 'Login', exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/overview$/);
   await page.reload();
-  await expect(page.getByText('Anda masuk sebagai admin.')).toBeVisible();
+  await expect(page.getByText('Halo, Admin Contoh.')).toBeVisible();
   await page.goto('/app/materials');
   await expect(page).toHaveURL(/\/admin\/overview$/);
   expect(await page.evaluate(() => localStorage.getItem('sehat-bersama:session'))).toBeNull();

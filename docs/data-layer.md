@@ -11,11 +11,11 @@ Pinia didaftarkan di `src/main.ts`. Komponen mengakses data melalui store atau s
 
 ## Auth dan routing (Fase 3)
 
-`src/config/app.ts` memiliki nama, deskripsi, `allowRegister`, dan `showScoreToRespondent`. Menonaktifkan `allowRegister` menyembunyikan tautan Sign Up dan mengarahkan akses langsung `/register` ke login. `showScoreToRespondent` dipakai ketika halaman hasil dibuat pada fase kuesioner.
+`src/config/app.ts` memiliki nama, deskripsi, `allowRegister`, dan `showScoreToRespondent`. Menonaktifkan `allowRegister` menyembunyikan tautan Sign Up dan mengarahkan akses langsung `/register` ke login. `showScoreToRespondent` mengatur tampilan skor pada halaman selesai kuesioner; nilai awal `false`.
 
 Guard di `src/router/guards.ts` menunggu pemulihan sesi sebelum memutuskan akses. Tamu diarahkan ke login, pengguna masuk diarahkan dari halaman auth ke beranda role, dan akses role lain dikembalikan ke beranda sendiri. Namespace `/app` dan `/survey` khusus responden, `/admin` khusus admin. `/home` adalah alias menuju `/app/home`. Route yang belum tersedia menampilkan 404 setelah pemeriksaan role.
 
-Beranda responden tersedia pada `/app/home`; `/admin/overview` masih menampilkan halaman tujuan login minimal hingga fase admin. Jika pemulihan sesi gagal, `/session-error` menampilkan error dan tombol Coba lagi; kegagalan tidak dianggap sebagai sesi tamu. Form membersihkan kata sandi saat meninggalkan halaman. Registrasi berhasil kembali ke login dan tidak otomatis masuk.
+Beranda responden tersedia pada `/app/home` dan ringkasan admin pada `/admin/overview`. Jika pemulihan sesi gagal, `/session-error` menampilkan error dan tombol Coba lagi; kegagalan tidak dianggap sebagai sesi tamu. Form membersihkan kata sandi saat meninggalkan halaman. Registrasi berhasil kembali ke login dan tidak otomatis masuk.
 
 ## Shell dan navigasi (Fase 4)
 
@@ -23,17 +23,41 @@ Menu kedua role didefinisikan sekali di `src/config/navigation.ts`, termasuk URL
 
 Di bawah 992px, navigasi memakai `BottomTabs` dengan tinggi 64px ditambah safe area bawah. Mulai 992px, `IonSplitPane when="lg"` menampilkan `SideMenu` 264px dan menyembunyikan tab bawah. ID pembungkus konten `IonTabs` sama dengan `content-id` pada split pane dan menu. Pembungkus berposisi relatif menahan posisi absolut bawaan tabs agar tidak menutupi sidebar. Swipe menu dimatikan. Profil responden dan tombol Keluar terletak di bagian bawah sidebar; keluar tetap meminta konfirmasi dan menghapus draft melalui store auth. Pada ponsel, tombol keluar tersedia pada profil responden dan ringkasan admin.
 
-Halaman menu yang kontennya belum diimplementasikan menampilkan penjelasan sementara melalui `NavigationPage`. Kuesioner dan admin tetap menjadi cakupan fase 6–7. Halaman auth, pemulihan sesi, 404, dan namespace mode fokus `/survey` berada di luar shell. Lebar konten maksimal 720px pada tablet, 960px untuk responden desktop, dan 1200px untuk admin desktop.
+Halaman menu admin tersedia melalui `src/views/admin/`. Halaman auth, pemulihan sesi, 404, dan namespace mode fokus `/survey` berada di luar shell. Lebar konten maksimal 720px pada tablet, 960px untuk responden desktop, dan 1200px untuk admin desktop. Saat masuk kembali dari luar shell, konteks `IonTabs` dibuat ulang agar outlet tidak mempertahankan halaman tab lama ketika URL tujuan berbeda; perpindahan di dalam shell tetap mempertahankan stack tab.
 
 ## Halaman responden (Fase 5)
 
-`src/views/respondent/` memuat beranda, daftar materi, detail materi, dan profil. Beranda menampilkan avatar inisial menuju profil, langkah berikutnya berdasarkan progres, tiga materi terakhir dalam urutan daftar, dan tahapan pre-test–materi–post-test. CTA kuesioner menuju `/app/surveys`; pengerjaan pre/post-test melalui UI baru tersedia pada Fase 6. Akun demo awal belum bisa membuka materi karena belum menyelesaikan pre-test.
+`src/views/respondent/` memuat beranda, daftar materi, detail materi, dan profil. Beranda menampilkan avatar inisial menuju profil, langkah berikutnya berdasarkan progres, tiga materi terakhir dalam urutan daftar, dan tahapan pre-test–materi–post-test. CTA kuesioner menuju `/app/surveys`; akun demo awal membuka materi setelah menyelesaikan pre-test.
 
 `useRespondentData` memuat store materi dan kuesioner bersama, menyediakan state loading/error dan progres. Halaman berdata dimuat ulang melalui `onIonViewWillEnter`. Daftar materi memiliki pencarian judul/topik tanpa membedakan huruf besar-kecil, filter kategori, serta state kosong dan reset filter. Kartu tersusun satu kolom di ponsel dan dua kolom mulai 768px.
 
 Detail `/app/materials/:id` memanggil `materialsService.get` agar pemeriksaan pre-test tetap berlaku pada URL langsung. Isi materi dirender sebagai teks, bukan HTML. Gambar ditampilkan bila tersedia; iframe video baru dibuat setelah tombol Putar ditekan dan dilepas saat halaman ditinggalkan. URL video yang didukung adalah HTTPS embed YouTube (`/embed/ID`) atau Vimeo (`player.vimeo.com/video/ID`); YouTube dirender melalui domain `www.youtube-nocookie.com`. Materi demo bawaan belum memiliki gambar/video. Tombol Tandai selesai menulis progres lewat store, menahan klik ganda, menampilkan kegagalan penyimpanan, dan nonaktif setelah sukses. Progres tetap ada setelah refresh dan keluar akun.
 
 Profil membaca identitas dari store auth, menampilkan status persetujuan sesuai `consentAt`, informasi bantuan, serta keluar berkonfirmasi di mobile. Profil tidak mengumpulkan atau mengubah persetujuan penelitian.
+
+## Kuesioner mode fokus (Fase 6)
+
+`SurveysPage` memuat daftar melalui store kuesioner setiap `onIonViewWillEnter`, dengan state loading, kosong, error/Coba lagi, dan kartu status Belum, Draft, Terkunci, atau Selesai. Kartu terkunci dan selesai tidak dapat dibuka. Post-test terbuka setelah pre-test dan seluruh materi selesai.
+
+`/survey/:id` memuat `SurveyPage` di luar shell. `surveysService.get` memeriksa kunci tahap pada URL langsung; halaman memeriksa kiriman pengguna dan mengarahkan kuesioner yang sudah terkirim ke `/survey/:id/done`. Halaman menampilkan satu pertanyaan, radio `OptionCard` yang dapat digunakan dengan keyboard, progres, tombol Tutup, serta Sebelumnya/Lanjut di footer. Pilihan wajib diisi sebelum lanjut; sebelum kirim seluruh pertanyaan diperiksa kembali dan jawaban yang belum lengkap diarahkan ke soal terkait. Fokus dipindahkan ke judul soal baru.
+
+Setiap pilihan dan perpindahan soal disimpan melalui `surveysService.saveDraft`; kontrol ditahan selama operasi simpan sehingga hanya satu snapshot ditulis pada satu waktu. Posisi soal berganti setelah penyimpanan berhasil. Status draft ditampilkan, dan kegagalan menampilkan tombol Coba simpan lagi. Draft dimuat ulang saat halaman dibuka atau di-refresh; draft rusak dilaporkan sebagai error tanpa dihapus diam-diam. Tombol Tutup dan back browser menunggu operasi simpan yang sedang berjalan. Jika masih ada perubahan gagal tersimpan, pengguna memilih tetap di halaman atau keluar tanpa menyimpan perubahan terakhir. Browser meminta konfirmasi reload/penutupan bila perubahan belum tersimpan atau kiriman masih berjalan; penulisan async tidak dijamin selesai apabila browser tetap ditutup paksa.
+
+Kirim jawaban meminta konfirmasi dengan pilihan Periksa lagi/Kirim. Kontrol dinonaktifkan selama dialog dan pengiriman, navigasi ditahan sampai selesai, dan store menggabungkan permintaan kirim ganda. Kegagalan kirim mempertahankan jawaban agar bisa dicoba lagi; service memulihkan draft jika penulisan kiriman gagal. Setelah berhasil, draft dihapus dan halaman diganti dengan halaman selesai.
+
+`SurveyDonePage` membaca kiriman milik pengguna dari service, menampilkan ucapan terima kasih dan tombol Ke Beranda. Membuka URL selesai tanpa kiriman menampilkan state belum dikirim, bukan keberhasilan palsu. Skor ditampilkan hanya bila `showScoreToRespondent` aktif. UI tidak menampilkan kunci jawaban, tetapi data mock tetap tersedia di browser sebagaimana dijelaskan pada batasan service di bawah.
+
+## Admin dan ekspor CSV (Fase 7)
+
+`src/views/admin/` menyediakan Ringkasan, Responden, Hasil, dan Konten. Seluruh halaman memuat ulang data melalui `useAdminData` pada `onIonViewWillEnter`, dengan loading, error/Coba lagi, serta state kosong pada daftar. Pemuatan dilakukan di halaman induk Ionic; `RespondentRecords` hanya menerima data dan menampilkan daftar. Respons pemuatan lama diabaikan setelah halaman ditinggalkan atau akun berganti, dan data halaman dibersihkan.
+
+Ringkasan memakai `adminService.overview` untuk jumlah responden dan jumlah peserta yang sudah mengirim pre-test/post-test. Responden dan Hasil memakai `adminService.results` untuk pencarian nama/email tanpa membedakan huruf besar-kecil dan filter tahap terkini: Belum pre-test, Selesai pre-test (belum post-test), atau Selesai post-test. Tampilan memakai kartu di bawah 768px dan tabel semantik mulai 768px. Nilai `0` tetap ditampilkan sebagai skor; tanda `—` berarti belum dikirim. Selisih adalah skor post-test dikurangi pre-test dan hanya tersedia setelah keduanya dikirim. Status persetujuan dibaca dari `consentAt`, tidak dikumpulkan oleh halaman admin.
+
+Ekspor pada halaman Hasil mengunduh `hasil-penelitian.csv` menggunakan util `toCsv`, dengan BOM UTF-8, escaping, dan netralisasi formula pada teks. Baris ekspor mengikuti pencarian dan filter aktif. Kolomnya Nama, Email, Status, Skor pre-test, Skor post-test, dan Selisih. Skor belum tersedia diekspor sebagai sel kosong; selisih numerik negatif tetap berupa angka. Ekspor dinonaktifkan ketika tidak ada baris. Object URL unduhan dilepas setelah browser diberi kesempatan memulai unduhan; kegagalan ekspor menampilkan pesan untuk mencoba lagi.
+
+Konten memakai `adminService.content`, `saveMaterial`, `deleteMaterial`, `saveSurvey`, dan `deleteSurvey`. Kontrak `AdminContent` menyertakan `lockedSurveyIds` berdasarkan kiriman agar tombol Ubah/Hapus kuesioner dinonaktifkan beserta alasannya; service tetap memeriksa ulang saat mutasi, termasuk jika kiriman masuk sesudah form dibuka. Satu kuesioner per tahap tetap diberlakukan. Tahap kuesioner yang sedang diubah tidak dapat diganti. Form mendukung tambah/ubah materi, pertanyaan, opsi, dan skor, mempertahankan ID yang sudah ada, serta membuat UUID untuk data baru. Setiap soal membutuhkan minimal dua opsi dan setidaknya satu skor positif. Durasi form berupa menit bulat positif. URL gambar baru harus HTTPS, dan validasi URL video berbagi util embed yang sama dengan detail materi.
+
+Hapus materi/kuesioner meminta konfirmasi; hapus soal di dalam form juga berkonfirmasi dan diterapkan setelah Simpan. Menghapus materi ikut menghapus progresnya. Kontrol ditahan selama penyimpanan, penghapusan, dan konfirmasi hapus untuk mencegah mutasi ganda. Kegagalan penyimpanan mempertahankan isian form untuk dicoba kembali. Menutup form atau berpindah route saat form masih terbuka meminta konfirmasi buang perubahan; reload/penutupan browser memberi peringatan. Form admin tidak menyimpan draft. Navigasi ditahan selama mutasi konten, kecuali sesi telah berakhir. Perubahan konten dapat memengaruhi kunci tahap; draft responden lama yang tidak lagi cocok dengan soal dilaporkan oleh validasi draft, bukan dihapus diam-diam.
 
 ## Penyimpanan dan sesi
 

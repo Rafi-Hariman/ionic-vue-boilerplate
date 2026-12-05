@@ -171,6 +171,7 @@ describe('admin mock', () => {
     await expect(settle(adminService.saveSurvey({ ...pretest, title: 'Changed' }))).rejects.toThrow('jawaban');
     await expect(settle(adminService.deleteSurvey(pretest.id))).rejects.toThrow('jawaban');
     const content = await settle(adminService.content());
+    expect(content.lockedSurveyIds).toEqual([pretest.id]);
     const material = { ...content.materials[0]!, id: 'new-material', title: 'Contoh baru' };
     await settle(adminService.saveMaterial(material));
     expect(await settle(materialsService.list())).toHaveLength(5);

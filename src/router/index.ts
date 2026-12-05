@@ -15,9 +15,17 @@ function menuRoutes(role: Role): RouteRecordRaw[] {
           ? () => import('../views/respondent/MaterialsPage.vue')
           : role === 'respondent' && item.id === 'profile'
             ? () => import('../views/respondent/ProfilePage.vue')
-            : item.id === 'overview'
-              ? () => import('../views/RoleHomePage.vue')
-              : () => import('../views/NavigationPage.vue'),
+            : role === 'respondent' && item.id === 'surveys'
+              ? () => import('../views/respondent/SurveysPage.vue')
+              : role === 'admin' && item.id === 'overview'
+                ? () => import('../views/admin/OverviewPage.vue')
+                : role === 'admin' && item.id === 'respondents'
+                  ? () => import('../views/admin/RespondentsPage.vue')
+                  : role === 'admin' && item.id === 'results'
+                    ? () => import('../views/admin/ResultsPage.vue')
+                    : role === 'admin' && item.id === 'content'
+                      ? () => import('../views/admin/ContentPage.vue')
+                      : () => import('../views/NavigationPage.vue'),
     props: { title: item.label, profile: item.id === 'profile' },
     meta: { title: item.label },
   }));
@@ -80,6 +88,18 @@ const routes: RouteRecordRaw[] = [
     path: '/app/:pathMatch(.*)*',
     component: () => import('../views/NotFoundPage.vue'),
     meta: { role: 'respondent', title: 'Halaman tidak ditemukan' },
+  },
+  {
+    path: '/survey/:id',
+    name: 'survey-fill',
+    component: () => import('../views/respondent/SurveyPage.vue'),
+    meta: { role: 'respondent', title: 'Isi kuesioner' },
+  },
+  {
+    path: '/survey/:id/done',
+    name: 'survey-done',
+    component: () => import('../views/respondent/SurveyDonePage.vue'),
+    meta: { role: 'respondent', title: 'Kuesioner selesai' },
   },
   {
     path: '/survey/:pathMatch(.*)*',

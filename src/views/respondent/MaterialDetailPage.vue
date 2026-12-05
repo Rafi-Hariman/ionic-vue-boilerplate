@@ -52,6 +52,7 @@ import { materialsService } from '@/services/materials';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialsStore } from '@/stores/materials';
 import type { Material } from '@/types';
+import { getVideoEmbedUrl } from '@/utils/media';
 const auth = useAuthStore();
 const materials = useMaterialsStore();
 const route = useRoute();
@@ -67,23 +68,7 @@ let generation = 0;
 const completed = computed(() =>
   materials.progress.some((item) => item.userId === auth.user?.id && item.materialId === materialId),
 );
-const videoUrl = computed(() => {
-  if (!material.value?.videoUrl) return null;
-  try {
-    const url = new URL(material.value.videoUrl);
-    if (url.protocol !== 'https:') return null;
-    if (
-      ['www.youtube.com', 'youtube.com', 'www.youtube-nocookie.com'].includes(url.hostname) &&
-      /^\/embed\/[\w-]+$/.test(url.pathname)
-    )
-      return `https://www.youtube-nocookie.com${url.pathname}`;
-    if (url.hostname === 'player.vimeo.com' && /^\/video\/\d+$/.test(url.pathname))
-      return `${url.origin}${url.pathname}`;
-  } catch {
-    return null;
-  }
-  return null;
-});
+const videoUrl = computed(() => getVideoEmbedUrl(material.value?.videoUrl ?? ''));
 async function load(): Promise<void> {
   const userId = auth.user?.id;
   if (!userId) return;

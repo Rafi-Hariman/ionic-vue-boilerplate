@@ -9,11 +9,16 @@ export interface AdminOverview {
   completedPretest: number;
   completedPosttest: number;
 }
+export interface AdminContent {
+  materials: Material[];
+  surveys: Survey[];
+  lockedSurveyIds: string[];
+}
 export interface AdminService {
   overview(): Promise<AdminOverview>;
   respondents(): Promise<User[]>;
   results(): Promise<ResultRow[]>;
-  content(): Promise<{ materials: Material[]; surveys: Survey[] }>;
+  content(): Promise<AdminContent>;
   saveMaterial(material: Material): Promise<void>;
   deleteMaterial(id: string): Promise<void>;
   saveSurvey(survey: Survey): Promise<void>;
@@ -63,7 +68,11 @@ export const adminService: AdminService = {
   async content() {
     await authorize();
     const db = readDatabase();
-    return { materials: db.materials, surveys: db.surveys };
+    return {
+      materials: db.materials,
+      surveys: db.surveys,
+      lockedSurveyIds: [...new Set(db.submissions.map((item) => item.surveyId))],
+    };
   },
   async saveMaterial(material) {
     const snapshot = structuredClone(material);

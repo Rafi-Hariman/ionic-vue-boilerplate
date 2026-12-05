@@ -3,7 +3,7 @@
     <IonSplitPane :content-id="contentId" when="lg">
       <SideMenu :role="role" :content-id="contentId" />
       <div :id="contentId" class="shell-content">
-        <IonTabs>
+        <IonTabs :key="tabsEntry">
           <IonRouterOutlet />
           <BottomTabs :role="role" />
         </IonTabs>
@@ -13,11 +13,24 @@
 </template>
 <script setup lang="ts">
 import { IonPage, IonRouterOutlet, IonSplitPane, IonTabs } from '@ionic/vue';
+import { ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import BottomTabs from './BottomTabs.vue';
 import SideMenu from './SideMenu.vue';
 import type { Role } from '@/types';
 const props = defineProps<{ role: Role }>();
 const contentId = `${props.role}-content`;
+const route = useRoute();
+const tabsEntry = ref(0);
+// Re-entering from focus mode can target a different tab than the cached outlet.
+// Recreate that tab context once on entry; normal navigation keeps its stacks.
+watch(
+  () => route.path,
+  (path, previous) => {
+    const prefix = props.role === 'respondent' ? '/app/' : '/admin/';
+    if (path.startsWith(prefix) && !previous.startsWith(prefix)) tabsEntry.value++;
+  },
+);
 </script>
 <style>
 .app-shell ion-split-pane {
