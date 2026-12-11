@@ -1,0 +1,2253 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Penjaga Senyum: Pelatihan Guru Melindungi Si Kecil</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #FFF6E5;
+            --ink: #1B1F4B;
+            --card: #fff;
+            --mut: #40457A;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px)
+        }
+
+        @media (prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #14163A;
+                --ink: #FFF6E5;
+                --card: #23275A;
+                --mut: #C8CBEE;
+                color-scheme: dark
+            }
+        }
+
+        :root[data-theme="dark"] {
+            --bg: #14163A;
+            --ink: #FFF6E5;
+            --card: #23275A;
+            --mut: #C8CBEE;
+            color-scheme: dark
+        }
+
+        html {
+            scroll-padding-top: env(safe-area-inset-top, 0px)
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 500 17px/1.6 Nunito, system-ui, sans-serif
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: Fredoka, Nunito, system-ui, sans-serif;
+            line-height: 1.1;
+            margin: 0;
+            text-wrap: balance
+        }
+
+        p {
+            margin: 0
+        }
+
+        .wrap {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 0 20px
+        }
+
+        .card {
+            background: var(--card);
+            border: 3px solid var(--ink);
+            border-radius: 20px;
+            box-shadow: 5px 5px 0 var(--ink)
+        }
+
+        .btn {
+            font: 800 16px Nunito, sans-serif;
+            background: var(--ink);
+            color: var(--bg);
+            border: 3px solid var(--ink);
+            border-radius: 999px;
+            padding: 10px 20px;
+            min-height: 44px;
+            cursor: pointer;
+            transition: transform .15s
+        }
+
+        .btn:hover {
+            transform: translateY(-2px) rotate(-1deg)
+        }
+
+        .btn.alt {
+            background: var(--card);
+            color: var(--ink)
+        }
+
+        :focus-visible {
+            outline: 4px solid #FF5A4E;
+            outline-offset: 3px
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: var(--bg);
+            border-bottom: 3px solid var(--ink);
+            padding-top: env(safe-area-inset-top, 0px)
+        }
+
+        header .wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 60px;
+            justify-content: space-between
+        }
+
+        .brand {
+            font: 700 20px Fredoka, sans-serif
+        }
+
+        .dots {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+        .dot {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 3px solid var(--ink);
+            display: grid;
+            place-items: center;
+            font: 700 14px Fredoka;
+            background: var(--card);
+            transition: .4s
+        }
+
+        .dot.on {
+            background: var(--c);
+            transform: rotate(360deg) scale(1.1)
+        }
+
+        .dot.on {
+            color: #1B1F4B
+        }
+
+        #th {
+            padding: 6px 12px;
+            min-height: 40px
+        }
+
+        .hero {
+            padding: 48px 0 56px;
+            overflow: hidden
+        }
+
+        .hero .wrap {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 24px;
+            align-items: center
+        }
+
+        .stk {
+            display: inline-block;
+            background: #FFC531;
+            color: #1B1F4B;
+            border: 3px solid var(--ink);
+            border-radius: 12px;
+            padding: 4px 14px;
+            font: 700 15px Fredoka;
+            transform: rotate(-3deg);
+            box-shadow: 3px 3px 0 var(--ink)
+        }
+
+        .hero h1 {
+            font-size: clamp(46px, 9vw, 92px);
+            margin: 18px 0 14px;
+            letter-spacing: -1px
+        }
+
+        .hero h1 span {
+            display: inline-block;
+            background: #FF5A4E;
+            color: #1B1F4B;
+            padding: 0 14px;
+            border: 3px solid var(--ink);
+            border-radius: 16px;
+            transform: rotate(2deg)
+        }
+
+        .hero .sub {
+            font: 600 clamp(19px, 3vw, 25px)/1.35 Fredoka;
+            margin-bottom: 12px
+        }
+
+        .hero p.k {
+            max-width: 520px;
+            margin-bottom: 22px;
+            color: var(--mut)
+        }
+
+        .owl {
+            width: 100%;
+            max-width: 300px;
+            justify-self: center;
+            animation: fl 3.2s ease-in-out infinite
+        }
+
+        .owl .s {
+            stroke: var(--ink);
+            stroke-width: 4;
+            stroke-linejoin: round
+        }
+
+        .owl .pu {
+            transform-origin: center;
+            transform-box: fill-box;
+            animation: bk 4s infinite
+        }
+
+        @keyframes fl {
+            50% {
+                transform: translateY(-14px) rotate(2deg)
+            }
+        }
+
+        @keyframes bk {
+
+            0%,
+            92%,
+            100% {
+                transform: scaleY(1)
+            }
+
+            96% {
+                transform: scaleY(.1)
+            }
+        }
+
+        .pow {
+            background: #FFC531;
+            color: #1B1F4B;
+            border-block: 3px solid var(--ink);
+            padding: 44px 0
+        }
+
+        .pow h2 {
+            font-size: clamp(28px, 5vw, 40px);
+            margin-bottom: 6px
+        }
+
+        .pow .g {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 22px
+        }
+
+        .pow .card {
+            padding: 16px;
+            color: var(--ink)
+        }
+
+        .pow h3 {
+            font-size: 22px;
+            margin-bottom: 4px
+        }
+
+        .pow .card:nth-child(odd) {
+            transform: rotate(-1.5deg)
+        }
+
+        .pow .card:nth-child(even) {
+            transform: rotate(1.5deg)
+        }
+
+        .m {
+            padding: 56px 0;
+            border-bottom: 3px solid var(--ink);
+            background: color-mix(in srgb, var(--c) 16%, var(--bg))
+        }
+
+        .m .tag {
+            display: inline-block;
+            background: var(--c);
+            color: #1B1F4B;
+            border: 3px solid var(--ink);
+            border-radius: 999px;
+            padding: 2px 16px;
+            font: 700 15px Fredoka;
+            margin-bottom: 10px
+        }
+
+        .m h2 {
+            font-size: clamp(30px, 6vw, 48px);
+            margin-bottom: 8px
+        }
+
+        .m .lead {
+            max-width: 680px;
+            color: var(--mut);
+            margin-bottom: 24px
+        }
+
+        .m h3 {
+            font-size: 22px;
+            margin: 30px 0 12px
+        }
+
+        .g3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 16px
+        }
+
+        .fl {
+            perspective: 900px;
+            border: 0;
+            background: none;
+            padding: 0;
+            font: inherit;
+            color: inherit;
+            text-align: left;
+            cursor: pointer;
+            min-height: 210px
+        }
+
+        .fl i {
+            display: block;
+            position: relative;
+            height: 100%;
+            min-height: 210px;
+            transition: transform .6s;
+            transform-style: preserve-3d;
+            font-style: normal
+        }
+
+        .fl.on i {
+            transform: rotateY(180deg)
+        }
+
+        .fl b,
+        .fl u {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            padding: 16px;
+            border: 3px solid var(--ink);
+            border-radius: 20px;
+            box-shadow: 5px 5px 0 var(--ink);
+            text-decoration: none;
+            overflow: auto
+        }
+
+        .fl b {
+            background: var(--card);
+            display: grid;
+            place-content: center;
+            text-align: center;
+            font: 600 22px/1.15 Fredoka
+        }
+
+        .fl b small {
+            display: block;
+            font: 700 13px Nunito;
+            color: var(--mut);
+            margin-top: 8px
+        }
+
+        .fl u {
+            background: var(--c);
+            color: #1B1F4B;
+            transform: rotateY(180deg);
+            font-size: 14.5px;
+            line-height: 1.45
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px
+        }
+
+        .tab {
+            font: 700 15px Nunito;
+            border: 3px solid var(--ink);
+            border-radius: 999px;
+            padding: 8px 16px;
+            min-height: 44px;
+            background: var(--card);
+            color: var(--ink);
+            cursor: pointer
+        }
+
+        .tab[aria-selected="true"] {
+            background: var(--c);
+            color: #1B1F4B
+        }
+
+        .pan {
+            padding: 20px
+        }
+
+        details {
+            background: var(--card);
+            border: 3px solid var(--ink);
+            border-radius: 16px;
+            margin-bottom: 10px;
+            box-shadow: 4px 4px 0 var(--ink)
+        }
+
+        summary {
+            cursor: pointer;
+            padding: 12px 16px;
+            font: 600 19px Fredoka;
+            min-height: 44px
+        }
+
+        details>div {
+            padding: 0 16px 14px
+        }
+
+        .q {
+            padding: 18px;
+            margin-bottom: 16px
+        }
+
+        .q .t {
+            font-weight: 800;
+            margin-bottom: 10px
+        }
+
+        .o {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px
+        }
+
+        .o button {
+            font: 700 15px Nunito;
+            text-align: left;
+            border: 3px solid var(--ink);
+            border-radius: 14px;
+            padding: 8px 14px;
+            min-height: 44px;
+            background: var(--card);
+            color: var(--ink);
+            cursor: pointer
+        }
+
+        .o button:hover:not(:disabled) {
+            background: color-mix(in srgb, var(--c) 40%, var(--card))
+        }
+
+        .o button.ok {
+            background: #2BB673;
+            color: #0B2A1B
+        }
+
+        .o button.no {
+            background: #FFB4AC;
+            color: #4A0F0A;
+            text-decoration: line-through
+        }
+
+        .fb {
+            margin-top: 10px;
+            font-size: 15px;
+            min-height: 1px
+        }
+
+        .pr {
+            display: grid;
+            gap: 10px
+        }
+
+        .rw {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px
+        }
+
+        .rw input {
+            font: 600 16px Nunito;
+            padding: 10px 14px;
+            border: 3px solid var(--ink);
+            border-radius: 14px;
+            background: var(--card);
+            color: var(--ink);
+            min-height: 44px;
+            width: 100%
+        }
+
+        .stage {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 14px
+        }
+
+        .stage .tab {
+            border-radius: 16px;
+            padding: 8px 4px;
+            text-align: center;
+            line-height: 1.2;
+            font-size: 14px
+        }
+
+        .stage .tab.cur {
+            box-shadow: inset 0 -6px 0 #FF5A4E
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px
+        }
+
+        .stat {
+            font-weight: 800;
+            margin-top: 8px
+        }
+
+        .fin {
+            padding: 60px 0;
+            text-align: center;
+            background: #7B61FF22
+        }
+
+        .cert {
+            max-width: 620px;
+            margin: 20px auto 0;
+            padding: 30px;
+            transform: rotate(-1deg)
+        }
+
+        .cert h3 {
+            font-size: 34px
+        }
+
+        .cert .nm {
+            font: 700 30px Fredoka;
+            border-bottom: 3px dashed var(--ink);
+            display: inline-block;
+            min-width: 60%;
+            margin: 14px 0
+        }
+
+        .lock {
+            opacity: .55
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+            transform: translate(-50%, 140%);
+            background: var(--ink);
+            color: var(--bg);
+            padding: 12px 22px;
+            border-radius: 999px;
+            font: 700 17px Fredoka;
+            transition: .5s;
+            z-index: 20;
+            max-width: 90vw;
+            text-align: center
+        }
+
+        .toast.show {
+            transform: translate(-50%, 0)
+        }
+
+        .cf {
+            position: fixed;
+            width: 10px;
+            height: 14px;
+            z-index: 30;
+            pointer-events: none;
+            animation: cf 1.2s ease-out forwards
+        }
+
+        @keyframes cf {
+            to {
+                transform: translate(var(--x), var(--y)) rotate(720deg);
+                opacity: 0
+            }
+        }
+
+        footer {
+            padding: 28px 0 60px;
+            font-size: 14px;
+            color: var(--mut)
+        }
+
+        .hero .wrap {
+            position: relative
+        }
+
+        .deco {
+            position: absolute;
+            pointer-events: none;
+            animation: fl 4s ease-in-out infinite
+        }
+
+        .mh {
+            display: grid;
+            grid-template-columns: 1fr 280px;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 8px
+        }
+
+        .ban {
+            max-width: 280px;
+            width: 100%;
+            justify-self: center
+        }
+
+        .ban svg {
+            width: 100%;
+            display: block
+        }
+
+        .bn {
+            animation: bn 1.6s ease-in-out infinite
+        }
+
+        @keyframes bn {
+            50% {
+                transform: translateY(-9px)
+            }
+        }
+
+        .tw {
+            animation: tw 2s ease-in-out infinite;
+            transform-box: fill-box;
+            transform-origin: center
+        }
+
+        @keyframes tw {
+            50% {
+                opacity: .2;
+                transform: scale(.5)
+            }
+        }
+
+        .flo {
+            animation: fl 3.2s ease-in-out infinite
+        }
+
+        .spin {
+            animation: spin 12s linear infinite;
+            transform-box: fill-box;
+            transform-origin: center
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .fp {
+            animation: fp 3.6s ease-in-out infinite;
+            opacity: 0
+        }
+
+        @keyframes fp {
+            0% {
+                opacity: 0
+            }
+
+            15%,
+            70% {
+                opacity: .85
+            }
+
+            100% {
+                opacity: 0
+            }
+        }
+
+        .sweep {
+            animation: sw 4s ease-in-out infinite alternate
+        }
+
+        @keyframes sw {
+            from {
+                transform: translateX(-70px)
+            }
+
+            to {
+                transform: translateX(20px)
+            }
+        }
+
+        .dt {
+            animation: dt 1.2s ease-in-out infinite;
+            transform-box: fill-box;
+            transform-origin: center
+        }
+
+        @keyframes dt {
+            40% {
+                transform: translateY(-5px)
+            }
+        }
+
+        .hp {
+            animation: hp 1.2s ease-in-out infinite;
+            transform-box: fill-box;
+            transform-origin: center
+        }
+
+        @keyframes hp {
+            50% {
+                transform: scale(1.25)
+            }
+        }
+
+        .map {
+            display: grid;
+            grid-template-columns: minmax(200px, 280px) 1fr;
+            gap: 24px;
+            align-items: center;
+            margin-bottom: 8px
+        }
+
+        .mapf {
+            position: relative;
+            max-width: 280px;
+            width: 100%;
+            animation: bob 3s ease-in-out infinite
+        }
+
+        .mapf svg {
+            width: 100%;
+            display: block
+        }
+
+        @keyframes bob {
+            50% {
+                transform: translateY(-6px)
+            }
+        }
+
+        .zone {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            background: transparent;
+            border: 3px dashed rgb(var(--zc));
+            border-radius: 16px;
+            cursor: pointer;
+            animation: zg 1.6s ease-in-out infinite;
+            padding: 0
+        }
+
+        .zp {
+            --zc: 255, 90, 78
+        }
+
+        .zo {
+            --zc: 18, 150, 100
+        }
+
+        .zone.sel {
+            background: rgba(var(--zc), .28)
+        }
+
+        @keyframes zg {
+            50% {
+                box-shadow: 0 0 0 8px rgba(var(--zc), .35)
+            }
+        }
+
+        .gr {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 16px;
+            align-items: end
+        }
+
+        .grk svg {
+            width: 100%;
+            display: block
+        }
+
+        #gk {
+            transform: scale(.5);
+            transform-origin: 80px 212px;
+            transition: transform .7s cubic-bezier(.3, 1.6, .5, 1)
+        }
+
+        .zy {
+            --zc: 255, 197, 49
+        }
+
+        .zone:not(.sel) {
+            background: rgba(var(--zc), .18)
+        }
+
+        .lt {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 14px;
+            margin-bottom: 8px
+        }
+
+        .ltc {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            padding: 14px;
+            font-size: 15px;
+            line-height: 1.4
+        }
+
+        .lamp {
+            flex: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 3px solid var(--ink);
+            animation: lp 1.8s ease-in-out infinite
+        }
+
+        @keyframes lp {
+            50% {
+                transform: scale(1.18);
+                box-shadow: 0 0 0 6px rgba(255, 255, 255, .35)
+            }
+        }
+
+        .wig {
+            animation: wg 2.4s ease-in-out infinite;
+            transform-box: fill-box;
+            transform-origin: 50% 100%
+        }
+
+        @keyframes wg {
+            50% {
+                transform: rotate(7deg)
+            }
+        }
+
+        @media (max-width:720px) {
+            .mh {
+                grid-template-columns: 1fr
+            }
+
+            .ban {
+                max-width: 220px;
+                order: -1
+            }
+
+            .map {
+                grid-template-columns: 1fr
+            }
+
+            .mapf {
+                justify-self: center
+            }
+
+            .gr {
+                grid-template-columns: 110px 1fr
+            }
+        }
+
+        @media (max-width:720px) {
+            .hero .wrap {
+                grid-template-columns: 1fr
+            }
+
+            .owl {
+                max-width: 200px;
+                order: -1
+            }
+
+            .brand {
+                font-size: 17px
+            }
+
+            .dot {
+                width: 28px;
+                height: 28px
+            }
+
+            .stage {
+                grid-template-columns: 1fr 1fr
+            }
+        }
+
+        @media (prefers-reduced-motion:reduce) {
+            * {
+                animation: none !important;
+                transition: none !important
+            }
+        }
+
+        .desk {
+            min-height: calc(100dvh - 66px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 26px 16px 24px;
+            background: radial-gradient(circle at 15% 20%, color-mix(in srgb, #FF5A4E 18%, var(--bg)), transparent 45%), radial-gradient(circle at 85% 80%, color-mix(in srgb, #12B5A6 20%, var(--bg)), transparent 45%), var(--bg)
+        }
+
+        .book {
+            position: relative;
+            width: min(760px, 92vw);
+            height: min(80vh, 860px);
+            min-height: 540px;
+            perspective: 2400px;
+            margin-left: 18px
+        }
+
+        .book::before {
+            content: "";
+            position: absolute;
+            inset: 8px -8px -8px 8px;
+            background: var(--card);
+            border: 3px solid var(--ink);
+            border-radius: 10px 24px 24px 10px;
+            z-index: -1
+        }
+
+        .book::after {
+            content: "";
+            position: absolute;
+            inset: 15px -15px -15px 15px;
+            background: var(--ink);
+            border-radius: 10px 26px 26px 10px;
+            z-index: -2;
+            opacity: .9
+        }
+
+        .pg {
+            position: absolute;
+            inset: 0;
+            background: color-mix(in srgb, var(--c, #7B61FF) 14%, var(--card));
+            border: 3px solid var(--ink);
+            border-radius: 10px 22px 22px 10px;
+            overflow: hidden;
+            transform-origin: left center;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            transition: transform 1s cubic-bezier(.55, .05, .25, 1), box-shadow 1s;
+            pointer-events: none;
+            padding: 0
+        }
+
+        .pg.cur {
+            pointer-events: auto
+        }
+
+        .pg.turned {
+            transform: rotateY(-179deg);
+            box-shadow: -18px 0 40px rgba(0, 0, 0, .3)
+        }
+
+        .pg:not(.cur) * {
+            animation-play-state: paused !important
+        }
+
+        .pg::before {
+            content: "";
+            position: absolute;
+            left: 12px;
+            top: 14px;
+            bottom: 0;
+            width: 12px;
+            background: radial-gradient(circle at 50% 50%, var(--ink) 5px, transparent 6px) 0 0/12px 52px repeat-y;
+            z-index: 3
+        }
+
+        .pg.m {
+            padding: 0;
+            border-bottom: 3px solid var(--ink)
+        }
+
+        .pgi {
+            position: absolute;
+            inset: 0;
+            overflow-y: auto;
+            padding: 30px 30px 56px 52px;
+            font-size: 16px
+        }
+
+        .pgi .mh {
+            margin-bottom: 16px
+        }
+
+        .pn {
+            position: absolute;
+            right: 20px;
+            bottom: 12px;
+            font: 700 15px Fredoka;
+            color: var(--mut)
+        }
+
+        .rings {
+            position: absolute;
+            left: -18px;
+            top: 14px;
+            bottom: 0;
+            width: 46px;
+            z-index: 400;
+            pointer-events: none;
+            display: grid;
+            grid-auto-rows: 52px;
+            align-content: start
+        }
+
+        .rings i {
+            width: 46px;
+            height: 14px;
+            margin-top: 19px;
+            border: 3px solid var(--ink);
+            border-radius: 999px;
+            background: linear-gradient(#fff, #B9BEE0)
+        }
+
+        .mini {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px
+        }
+
+        .mini b {
+            font: 700 26px Fredoka
+        }
+
+        .mini .tag {
+            margin: 0
+        }
+
+        .cover {
+            background: #5B3FA6 !important;
+            color: #fff;
+            border-color: var(--ink)
+        }
+
+        .cv {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 6px
+        }
+
+        .cv .owl {
+            max-width: 170px;
+            animation: fl 3.2s ease-in-out infinite
+        }
+
+        .cv h1 {
+            font-size: clamp(48px, 10vw, 88px);
+            margin: 8px 0 2px;
+            color: #fff
+        }
+
+        .cv h1 span {
+            display: inline-block;
+            background: #FF5A4E;
+            color: #1B1F4B;
+            padding: 0 14px;
+            border: 3px solid var(--ink);
+            border-radius: 16px;
+            transform: rotate(2deg)
+        }
+
+        .cv .sub {
+            font: 600 clamp(18px, 3vw, 24px)/1.3 Fredoka
+        }
+
+        .cv .k {
+            max-width: 440px;
+            margin: 6px 0 14px
+        }
+
+        .btn.y {
+            background: #FFC531;
+            color: #1B1F4B;
+            border-color: #1B1F4B
+        }
+
+        .g4 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px
+        }
+
+        .toc {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            text-align: left;
+            font: inherit;
+            color: inherit;
+            cursor: pointer;
+            width: 100%;
+            min-height: 64px;
+            line-height: 1.3
+        }
+
+        .toc small {
+            color: var(--mut);
+            font-size: 14px
+        }
+
+        .tn {
+            flex: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--c);
+            color: #1B1F4B;
+            border: 3px solid var(--ink);
+            display: grid;
+            place-items: center;
+            font: 700 20px Fredoka
+        }
+
+        .toc .ck {
+            margin-left: auto;
+            width: 28px;
+            opacity: 0;
+            flex: none
+        }
+
+        .toc.done .ck {
+            opacity: 1
+        }
+
+        .ctl {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 26px
+        }
+
+        #pi {
+            font: 700 17px Fredoka;
+            min-width: 90px;
+            text-align: center
+        }
+
+        .btn:disabled {
+            opacity: .4;
+            cursor: default;
+            transform: none
+        }
+
+        .hint {
+            margin-top: 10px;
+            font-size: 14px;
+            color: var(--mut)
+        }
+
+        @media (max-width:720px) {
+            .pgi {
+                padding: 24px 18px 52px 40px
+            }
+
+            .book {
+                height: min(78vh, 820px)
+            }
+
+            .pg::before {
+                left: 8px
+            }
+        }
+
+        .view {
+            display: none
+        }
+
+        .view.on {
+            display: block
+        }
+
+        .vw {
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 26px 18px 70px
+        }
+
+        body:not([data-v="modul"]) .dots {
+            display: none
+        }
+
+        body[data-v="home"] #hb {
+            display: none
+        }
+
+        .hh {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 22px
+        }
+
+        .hh h1 {
+            font-size: clamp(46px, 9vw, 84px);
+            margin: 16px 0 10px
+        }
+
+        .hh h1 span {
+            display: inline-block;
+            background: #FF5A4E;
+            color: #1B1F4B;
+            padding: 0 14px;
+            border: 3px solid var(--ink);
+            border-radius: 16px;
+            transform: rotate(2deg)
+        }
+
+        .hh .sub {
+            font: 600 clamp(18px, 3vw, 24px)/1.3 Fredoka;
+            margin: 0 0 10px
+        }
+
+        .hh .owl {
+            max-width: 230px;
+            justify-self: center;
+            animation: fl 3.2s ease-in-out infinite
+        }
+
+        .reg {
+            display: grid;
+            gap: 8px;
+            margin-bottom: 8px
+        }
+
+        .reg input,
+        .rw input {
+            font: 600 17px Nunito;
+            padding: 10px 14px;
+            border: 3px solid var(--ink);
+            border-radius: 14px;
+            background: var(--card);
+            color: var(--ink);
+            min-height: 46px;
+            width: 100%
+        }
+
+        .reg small,
+        .hint {
+            color: var(--mut);
+            font-size: 14px
+        }
+
+        .h2 {
+            font: 700 30px Fredoka;
+            margin: 26px 0 12px
+        }
+
+        .steps {
+            display: grid;
+            gap: 14px
+        }
+
+        .stp {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 18px;
+            text-align: left;
+            font: inherit;
+            color: inherit;
+            cursor: pointer;
+            width: 100%;
+            line-height: 1.35;
+            transition: transform .2s
+        }
+
+        .stp:hover {
+            transform: translateX(4px) rotate(-.4deg)
+        }
+
+        .stp .sx small {
+            color: var(--mut);
+            font-size: 14.5px
+        }
+
+        .stp .sx b {
+            font: 700 21px Fredoka
+        }
+
+        .stp .tn {
+            width: 48px;
+            height: 48px
+        }
+
+        .chip {
+            margin-left: auto;
+            flex: none;
+            border: 3px solid var(--ink);
+            border-radius: 999px;
+            padding: 4px 14px;
+            font: 700 14px Nunito;
+            background: var(--c, #FFC531);
+            color: #1B1F4B
+        }
+
+        .stp.lock {
+            background: color-mix(in srgb, var(--card) 70%, var(--ink) 8%);
+            opacity: .7;
+            box-shadow: none
+        }
+
+        .stp.lock .chip {
+            background: transparent;
+            color: var(--ink)
+        }
+
+        .stp.dn .chip {
+            background: #2BB673;
+            color: #0B2A1B
+        }
+
+        .shake {
+            animation: shk .45s
+        }
+
+        @keyframes shk {
+            20% {
+                transform: translateX(-10px)
+            }
+
+            40% {
+                transform: translateX(10px)
+            }
+
+            60% {
+                transform: translateX(-6px)
+            }
+
+            80% {
+                transform: translateX(6px)
+            }
+        }
+
+        .pbar {
+            height: 16px;
+            border: 3px solid var(--ink);
+            border-radius: 999px;
+            overflow: hidden;
+            background: var(--card);
+            margin-bottom: 16px
+        }
+
+        .pbar i {
+            display: block;
+            height: 100%;
+            background: linear-gradient(90deg, #7B61FF, #FF5A4E, #FFC531);
+            transition: width .5s
+        }
+
+        .tq {
+            padding: 22px
+        }
+
+        .tq h2 {
+            font-size: clamp(21px, 4vw, 27px);
+            line-height: 1.25;
+            margin-bottom: 16px
+        }
+
+        .opts {
+            display: grid;
+            gap: 10px
+        }
+
+        .opt {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            text-align: left;
+            font: 700 16px/1.4 Nunito;
+            border: 3px solid var(--ink);
+            border-radius: 16px;
+            padding: 12px 14px;
+            min-height: 52px;
+            background: var(--card);
+            color: var(--ink);
+            cursor: pointer;
+            transition: transform .15s
+        }
+
+        .opt:hover:not(:disabled) {
+            transform: translateX(4px)
+        }
+
+        .opt .ol {
+            flex: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 3px solid var(--ink);
+            display: grid;
+            place-items: center;
+            font: 700 15px Fredoka
+        }
+
+        .opt.sel {
+            background: #FFC531;
+            color: #1B1F4B
+        }
+
+        .opt.sel .ol {
+            background: #fff;
+            color: #1B1F4B
+        }
+
+        .tile {
+            display: block;
+            text-align: left;
+            font: inherit;
+            color: inherit;
+            padding: 16px;
+            cursor: pointer;
+            transition: transform .2s
+        }
+
+        .tile:hover {
+            transform: translateY(-4px) rotate(-.6deg)
+        }
+
+        .tile b {
+            font: 700 21px Fredoka;
+            display: block;
+            margin: 8px 0 4px
+        }
+
+        .tile p {
+            font-size: 15px;
+            color: var(--mut);
+            margin: 0 0 10px
+        }
+
+        .tile .tart {
+            background: color-mix(in srgb, #7B61FF 14%, var(--bg));
+            border-radius: 14px;
+            overflow: hidden
+        }
+
+        .tile .tart svg {
+            display: block;
+            width: 100%
+        }
+
+        .tile.dn .chip {
+            background: #2BB673;
+            color: #0B2A1B
+        }
+
+        .vbox {
+            position: relative;
+            overflow: hidden;
+            padding: 0
+        }
+
+        .vid {
+            display: block;
+            width: 100%
+        }
+
+        .vq {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--card);
+            border-top: 3px solid var(--ink);
+            padding: 14px 16px
+        }
+
+        .vq .opt {
+            min-height: 44px;
+            padding: 8px 12px;
+            font-size: 15px
+        }
+
+        .vcap {
+            font: 600 clamp(18px, 3vw, 22px)/1.4 Fredoka;
+            text-align: center;
+            min-height: 3.2em;
+            margin: 16px 0 8px
+        }
+
+        .vseg {
+            display: flex;
+            gap: 6px
+        }
+
+        .vseg i {
+            flex: 1;
+            height: 10px;
+            border: 2px solid var(--ink);
+            border-radius: 999px;
+            background: var(--card)
+        }
+
+        .vseg i.d {
+            background: #2BB673
+        }
+
+        .vseg i.c {
+            background: #FFC531
+        }
+
+        .poster {
+            border: 4px solid var(--ink);
+            border-radius: 26px;
+            background: color-mix(in srgb, var(--c) 16%, var(--card));
+            padding: 22px;
+            box-shadow: 8px 8px 0 var(--ink)
+        }
+
+        .poster .pt {
+            text-align: center;
+            margin-bottom: 16px
+        }
+
+        .poster h2 {
+            font-size: clamp(28px, 6vw, 42px);
+            text-transform: uppercase;
+            letter-spacing: .5px
+        }
+
+        .poster .pt p {
+            margin: 6px 0 0;
+            font-weight: 700
+        }
+
+        .poster .pf {
+            text-align: center;
+            margin-top: 18px;
+            font: 700 14px Fredoka;
+            color: var(--mut)
+        }
+
+        .pfig {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 16px
+        }
+
+        .pfig svg {
+            max-width: 180px;
+            margin: 0 auto;
+            display: block
+        }
+
+        .pcap {
+            text-align: center;
+            font: 700 15px Fredoka
+        }
+
+        .ailog {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 380px;
+            overflow-y: auto;
+            padding: 4px
+        }
+
+        .bub {
+            max-width: 84%;
+            padding: 10px 14px;
+            border: 3px solid var(--ink);
+            border-radius: 18px;
+            line-height: 1.45
+        }
+
+        .bub.ch {
+            align-self: flex-start;
+            background: #FFE1EE;
+            color: #1B1F4B;
+            border-bottom-left-radius: 4px
+        }
+
+        .bub.gu {
+            align-self: flex-end;
+            background: #D9F7F3;
+            color: #1B1F4B;
+            border-bottom-right-radius: 4px
+        }
+
+        .rgs {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap
+        }
+
+        .rg {
+            position: relative;
+            width: 170px
+        }
+
+        .rg svg {
+            width: 100%
+        }
+
+        .rg b {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-content: center;
+            font: 700 44px Fredoka
+        }
+
+        .rg span {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -26px;
+            font: 700 16px Fredoka
+        }
+
+        .rg {
+            margin-bottom: 30px
+        }
+
+        .arc {
+            animation: arc 1.4s ease-out
+        }
+
+        @keyframes arc {
+            from {
+                stroke-dashoffset: 327
+            }
+        }
+
+        @media (max-width:720px) {
+            .hh {
+                grid-template-columns: 1fr
+            }
+
+            .hh .owl {
+                max-width: 150px;
+                order: -1
+            }
+
+            .stp {
+                padding: 14px
+            }
+
+            .stp .chip {
+                padding: 3px 10px;
+                font-size: 13px
+            }
+
+            .pfig {
+                grid-template-columns: 1fr 1fr
+            }
+        }
+
+        .tag {
+            display: inline-block;
+            background: var(--c, #FFC531);
+            color: #1B1F4B;
+            border: 3px solid var(--ink);
+            border-radius: 999px;
+            padding: 2px 16px;
+            font: 700 15px Fredoka
+        }
+
+        #v-poster .tabs {
+            --c: #FFC531
+        }
+
+        .embed {
+            position: relative;
+            aspect-ratio: 16/9;
+            border: 3px solid var(--ink);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 5px 5px 0 var(--ink);
+            background: var(--card)
+        }
+
+        .embed.tall {
+            aspect-ratio: auto;
+            height: min(78vh, 900px)
+        }
+
+        .embed iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0
+        }
+
+        a.btn {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none
+        }
+    </style>
+</head>
+
+<body data-v="home">
+    <header>
+        <div class="wrap">
+            <div class="brand">Penjaga Senyum</div>
+            <div class="dots" id="dots" role="img" aria-label="Lencana misi"></div>
+            <div style="display:flex;gap:8px"><button class="btn alt" id="hb"
+                    style="padding:6px 14px;min-height:40px">Beranda</button><button class="btn alt" id="th"
+                    aria-label="Ganti tema terang atau gelap" style="padding:6px 12px;min-height:40px">Tema</button>
+            </div>
+        </div>
+    </header>
+    <main>
+        <section class="view on" id="v-home">
+            <div class="vw">
+                <div class="hh">
+                    <div><span class="stk">Seru-seruan belajar buat guru PAUD</span>
+                        <h1>Penjaga <span>Senyum</span></h1>
+                        <p class="sub">Misi rahasia di balik senyum si kecil</p>
+                        <p style="color:var(--mut);max-width:480px">Ada empat pos petualangan. Beresin satu, pos
+                            berikutnya otomatis terbuka. Santai aja, kamu pasti bisa!</p>
+                    </div><svg class="owl" viewBox="0 0 200 230" role="img"
+                        aria-label="Burung hantu berkacamata memakai jubah pahlawan">
+                        <path class="s" d="M42 105 Q14 195 56 214 L144 214 Q186 195 158 105Z" fill="#FF5A4E" />
+                        <ellipse class="s" cx="100" cy="132" rx="55" ry="70" fill="#7B61FF" />
+                        <path class="s" d="M58 76 L50 40 L84 62Z M142 76 L150 40 L116 62Z" fill="#7B61FF" />
+                        <ellipse cx="100" cy="158" rx="34" ry="44" fill="#FFF6E5" />
+                        <path class="s" d="M100 140 l6 12 13 2 -10 9 3 13 -12 -7 -12 7 3 -13 -10 -9 13 -2z"
+                            fill="#FFC531" />
+                        <circle class="s" cx="76" cy="94" r="23" fill="#fff" />
+                        <circle class="s" cx="124" cy="94" r="23" fill="#fff" />
+                        <path class="s" d="M99 94h2" fill="none" />
+                        <ellipse class="pu" cx="78" cy="96" rx="8" ry="9" fill="#1B1F4B" />
+                        <ellipse class="pu" cx="122" cy="96" rx="8" ry="9" fill="#1B1F4B" />
+                        <path class="s" d="M92 110 L108 110 L100 124Z" fill="#FFC531" />
+                        <circle cx="56" cy="116" r="7" fill="#FF7EB6" opacity=".8" />
+                        <circle cx="144" cy="116" r="7" fill="#FF7EB6" opacity=".8" />
+                        <ellipse class="s" cx="82" cy="204" rx="14" ry="7" fill="#FFC531" />
+                        <ellipse class="s" cx="118" cy="204" rx="14" ry="7" fill="#FFC531" />
+                    </svg>
+                </div>
+                <div class="card pan reg"><label for="nama"><b>Siapa namamu, Bu/Pak Guru?</b></label><input id="nama"
+                        maxlength="60" placeholder="Ketik namamu di sini" autocomplete="name"><small>Nama dan nilaimu
+                        disimpan untuk keperluan penelitian.</small></div>
+                <h2 class="h2">Petualanganmu</h2>
+                <div id="steps" class="steps"></div>
+                <button class="btn alt" id="uji" hidden style="margin-top:18px">Reset data uji coba</button>
+            </div>
+        </section>
+        <section class="view" id="v-test">
+            <div class="vw" style="max-width:720px">
+                <div id="tbox" hidden>
+                    <div class="mini"><span class="tag" id="tt"></span><b id="tn"></b></div>
+                    <div class="pbar"><i id="tp"></i></div>
+                    <div class="card pan tq">
+                        <h2 id="tq"></h2>
+                        <div class="opts" id="to"></div>
+                    </div>
+                    <div style="text-align:right;margin-top:14px"><button class="btn" id="tnx" disabled>Lanjut</button>
+                    </div>
+                    <p class="hint" style="text-align:center">Pilih satu jawaban yang paling pas. Kunci jawaban
+                        dirahasiakan dulu ya!</p>
+                </div>
+                <div id="tdone" hidden class="card pan" style="text-align:center;padding:36px">
+                    <h2 id="tdt" style="font-size:36px"></h2>
+                    <p id="tdp" style="margin:12px auto 20px;max-width:440px"></p><button class="btn" id="tdb"></button>
+                </div>
+            </div>
+        </section>
+        <section class="view" id="v-materi">
+            <div class="vw">
+                <div class="mini"><span class="tag" style="--c:#12B5A6">Markas Belajar</span><b>Mau mulai dari mana
+                        dulu?</b></div>
+                <p style="color:var(--mut);margin:0 0 16px">Tuntaskan buku ajaib, video seru, dan poster kece. Latihan
+                    bareng AI itu bonus, tapi seru banget!</p>
+                <div class="g3" id="tiles" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))"></div>
+                <button class="card tile ai" data-back="ai" style="margin-top:18px;width:100%"><b>Latihan Bareng AI:
+                        coba jadi guru idola</b>
+                    <p>Ngobrol sama anak virtual, lalu pelatih AI memberi nilai dan saran.</p><span class="chip"
+                        style="background:#FFC531;color:#1B1F4B">Coba sekarang</span>
+                </button>
+                <div class="card pan" style="margin-top:22px">
+                    <p id="mhint" style="margin:0 0 12px;font-weight:700"></p><button class="btn" id="mfin"
+                        disabled>Sudah puas belajar, ke beranda!</button>
+                    <div id="mcf" hidden style="margin-top:14px;border-top:3px dashed var(--ink);padding-top:14px">
+                        <p style="margin:0 0 10px"><b>Awas, Markas Belajar bakal digembok</b> dan tidak bisa dibuka
+                            lagi. Habis ini langsung Uji Nyali. Siap?</p><button class="btn" id="mcy">Siap,
+                            gas!</button> <button class="btn alt" id="mcn">Bentar dulu</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="view" id="v-modul">
+            <div class="vw" style="max-width:none;padding-top:10px"><button class="btn alt" data-back="materi"
+                    style="min-height:40px;padding:6px 16px">Balik ke Markas</button></div>
+            <div class="desk" style="min-height:auto;padding-top:10px">
+                <div class="book" id="book">
+                    <div class="rings" id="rings" aria-hidden="true"></div>
+                </div>
+                <nav class="ctl" aria-label="Navigasi halaman"><button class="btn alt"
+                        id="prev">Sebelumnya</button><button class="btn alt" data-go="1">Daftar isi</button><span
+                        id="pi" aria-live="polite"></span><button class="btn" id="next">Berikutnya</button></nav>
+                <p class="hint">Geser halaman atau pakai tombol panah. Sampai halaman terakhir untuk menyelesaikan
+                    modul.</p>
+            </div>
+        </section>
+        <section class="view" id="v-video">
+            <div class="vw" style="max-width:860px">
+                <div class="mini"><button class="btn alt" data-back="materi"
+                        style="min-height:40px;padding:6px 16px">Balik</button><b>Video Seru</b></div>
+                <div class="embed"><iframe id="vfr" title="Video interaktif" allow="autoplay; fullscreen"
+                        allowfullscreen></iframe></div>
+                <p class="hint" style="margin-top:10px">Kalau videonya tidak muncul di sini, buka lewat tombol "Buka di
+                    tab baru". Tonton sampai habis ya!</p>
+                <div class="ctl" style="margin-top:12px"><a class="btn alt"
+                        href="https://drive.google.com/file/d/1kzyS0L2TA4fU4hjJ02D_lQ_gObQvYKsh/view?usp=sharing"
+                        target="_blank" rel="noopener">Buka di tab baru</a><button class="btn" id="vdone" disabled>Sudah
+                        selesai nonton</button></div>
+                <p id="vwait" class="hint" style="text-align:center"></p>
+            </div>
+        </section>
+        <section class="view" id="v-poster">
+            <div class="vw" style="max-width:860px">
+                <div class="mini"><button class="btn alt" data-back="materi"
+                        style="min-height:40px;padding:6px 16px">Balik</button><b>Poster Kece</b></div>
+                <div class="embed tall"><iframe id="pfr" title="E-poster" allowfullscreen></iframe></div>
+                <p class="hint" style="margin-top:10px">Kalau posternya tidak muncul di sini, buka lewat tombol "Buka di
+                    tab baru".</p>
+                <div class="ctl" style="margin-top:12px"><a class="btn alt" href="https://canva.link/0srp8j0l052s7xe"
+                        target="_blank" rel="noopener">Buka di tab baru</a><button class="btn" id="pdone" disabled>Sudah
+                        baca poster</button></div>
+                <p id="pwait" class="hint" style="text-align:center"></p>
+            </div>
+        </section>
+        <section class="view" id="v-ai">
+            <div class="vw" style="max-width:760px">
+                <div class="mini"><button class="btn alt" data-back="materi"
+                        style="min-height:40px;padding:6px 16px">Balik</button><b>Latihan Bareng AI</b></div>
+                <div id="aisc">
+                    <p style="margin:0 0 14px">Kamu jadi guru, AI jadi anak yang memberi kode-kode samar. Jawab dengan
+                        tenang dan hangat ya. Mau ketemu siapa dulu?</p>
+                    <div class="g3" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"><button
+                            class="card tile" data-sc="a"><b>Sinta, 5 tahun</b>
+                            <p>Tidak mau pulang dan berkata ada rahasia dengan om.</p><span class="chip">Mulai</span>
+                        </button><button class="card tile" data-sc="b"><b>Dimas, 4 tahun</b>
+                            <p>Takut ditinggal sendiri dan takut pada seorang pengasuh.</p><span
+                                class="chip">Mulai</span>
+                        </button></div>
+                    <p id="aino" class="hint" hidden>Fitur AI tidak tersedia di tampilan ini.</p>
+                </div>
+                <div id="aichat" hidden>
+                    <div class="card pan">
+                        <div class="mini" style="margin-bottom:8px"><span class="tag" style="--c:#FFC531"
+                                id="aiwho"></span><small>Ketik balasanmu sebagai guru. Minimal 3 balasan baru bisa
+                                dinilai.</small></div>
+                        <div id="ailog" class="ailog" aria-live="polite"></div>
+                        <div class="rw" style="margin-top:12px"><input id="aiin"
+                                placeholder="Ketik responsmu sebagai guru" aria-label="Respons guru"
+                                maxlength="400"><button class="btn" id="aisend">Kirim</button></div>
+                        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn alt"
+                                id="aiend" disabled>Udahan, nilai aku dong!</button><button class="btn alt"
+                                id="aiexit">Keluar</button></div>
+                    </div>
+                    <div id="aifb" class="card pan" hidden style="margin-top:16px">
+                        <div id="aifbt"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="view" id="v-nilai">
+            <div class="vw" style="max-width:760px;text-align:center">
+                <div id="nbody"><span class="tag" style="--c:#FF5A4E;display:inline-block;margin-bottom:8px">Papan
+                        Skor</span>
+                    <h2 id="nm2" style="font-size:34px;margin:0 0 4px"></h2>
+                    <p id="np" style="font:700 22px Fredoka;margin:0 0 20px"></p>
+                    <div class="rgs" id="rgs"></div>
+                    <p style="font:700 24px Fredoka;margin:18px 0 4px">Lonjakan skor: <span id="nd"></span></p>
+                    <p id="nsum" style="color:var(--mut);margin:0 0 22px"></p>
+                    <h3 style="text-align:left;margin:10px 0 10px">Soal yang masih bikin penasaran</h3>
+                    <div class="pr" id="nrev" style="text-align:left"></div><button class="btn" data-back="home"
+                        style="margin-top:24px">Balik ke beranda</button>
+                </div>
+            </div>
+        </section>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        var COL = ["#7B61FF", "#FF5A4E", "#12B5A6", "#FFC531", "#FF7EB6"];
+        var NM = ["Pengenal Bahaya", "Detektif Tanda", "Penjelajah Dunia Kecil", "Pelatih Tubuhku Milikku", "Pendengar Pertama"];
+        var $ = function (s) { return document.querySelector(s) };
+        var state = {};
+        function esc(s) { return s }
+        /* ---------- data ---------- */
+        var FORMS = [
+            ["Tanpa kontak fisik", "Anak dipaparkan konten atau tindakan seksual, dibujuk lewat internet (online grooming), disuruh menyentuh bagian seksual, difoto bernuansa seksual, atau dipaksa melihat atau mengamati hal seksual."],
+            ["Molestasi", "Tindakan tidak senonoh pada anak: sentuhan, rabaan, ciuman, dan kontak seksual lainnya."],
+            ["Pemerkosaan", "Hubungan seksual paksa tanpa persetujuan. Pada anak sering didahului ancaman atau intimidasi agar anak takut melawan."],
+            ["Pornografi anak", "Memotret atau merekam anak dengan unsur seksual, lalu menyebarkannya, untung atau tidak, tanpa memedulikan izin wali."],
+            ["Eksibisionisme", "Orang dewasa menunjukkan alat kelamin secara tidak senonoh kepada anak tanpa kehendak anak."],
+            ["Prostitusi anak", "Memanfaatkan anak untuk hubungan seksual demi keuntungan."],
+            ["Eksploitasi seksual", "Memanfaatkan anak demi keuntungan seksual atau uang saat pelaku berkuasa. Bisa di sekolah, misalnya menjanjikan nilai tinggi."],
+            ["Pedofilia", "Ketertarikan seksual orang dewasa pada anak prapuber. Pelaku cenderung teliti, mempelajari hidup calon korban, mendekat lewat keluarga, dan menyimpan dokumentasi."],
+            ["Inses", "Dilakukan orang terdekat yang berkerabat, misalnya ayah tiri atau paman. Sebagian besar pelaku berasal dari lingkungan dekat korban."]];
+        var RISK = [
+            ["Sosial dan lingkungan", "Keluarga: pengawasan lemah, komunikasi tertutup, dan pola asuh kasar membuka peluang. Teman: lingkungan tidak sehat membuat anak terpapar perilaku berisiko. Sekolah: harus jadi tempat aman, dengan pengawasan ketat dan pendidikan seksualitas yang tepat."],
+            ["Ekonomi", "Kemiskinan dan ketidakstabilan membuat pengasuhan terbebani. Anak lebih mudah dibujuk orang dewasa yang menawarkan kebutuhan materi, dan rentan dieksploitasi."],
+            ["Kurang edukasi", "Banyak anak tidak paham tubuh, hak, dan cara melindungi diri, karena pendidikan seksual masih dianggap tabu di banyak keluarga."]];
+        var IMPACT = [["Psikologis", "Menurut WHO, korban cenderung mengalami depresi, fobia, dan kecurigaan pada orang lain dalam waktu lama."], ["Fisik", "Anak berisiko mengalami keterlambatan perkembangan otak dan kerusakan organ internal."], ["Sosial", "Korban sulit berinteraksi karena cenderung dikucilkan lingkungan yang berpandangan negatif."]];
+        var CASES = [
+            { q: "Dimas (4 tahun) sudah lama tidak mengompol, tiba-tiba mengompol dan mengisap jempol lagi. Ini tanda…", o: ["Regresi perilaku", "Tanda fisik", "Gangguan makan", "Pengungkapan tidak langsung"], a: 0, g: "Tepat. Kemunduran perkembangan, seperti mengompol kembali, perlu ditelusuri lebih lanjut.", b: "Belum tepat. Perhatikan: perilaku yang dulu sudah dilewati kembali muncul." },
+            { q: "Sinta (5 tahun) berbisik, “Ada orang jahat yang bikin hal buruk,” lalu diam. Ini tanda…", o: ["Regresi perilaku", "Pengungkapan tidak langsung", "Tanda fisik", "Perilaku seksual tak sesuai usia"], a: 1, g: "Tepat. Anak sering memberi petunjuk, bukan cerita lengkap. Tanggapi serius dan telusuri dengan tenang.", b: "Belum tepat. Perhatikan: anak memberi petunjuk samar tentang “hal buruk”." },
+            { q: "Bagas (5 tahun) mengucapkan komentar seksual eksplisit yang tidak lazim untuk usianya. Ini tanda…", o: ["Perubahan emosi", "Perilaku seksual tak sesuai usia", "Kesulitan relasi sosial", "Gangguan tidur"], a: 1, g: "Tepat. Pengetahuan seksual yang tidak sepadan dengan usia tidak muncul tanpa sebab dan kerap berkaitan dengan pengalaman kekerasan.", b: "Belum tepat. Perhatikan: pengetahuan seksual yang tidak lazim untuk usia lima tahun." },
+            { q: "Nia (6 tahun) mendadak takut tidur sendiri, mimpi buruk berulang, dan menolak makan. Ini tanda…", o: ["Gangguan makan, minum, dan tidur", "Regresi perilaku", "Tanda fisik", "Perilaku seksual"], a: 0, g: "Tepat. Pola makan dan tidur terganggu, termasuk takut tidur sendiri dan minta lampu menyala.", b: "Belum tepat. Perhatikan: makan dan tidur sama-sama berubah." },
+            { q: "Anak berprestasi nilainya turun drastis, murung, dan menghindari tempat atau orang tertentu. Ini tanda…", o: ["Tanda fisik", "Perubahan perilaku dan emosi", "Regresi perilaku", "Pengungkapan tidak langsung"], a: 1, g: "Tepat. Penarikan diri, penurunan nilai drastis, dan penghindaran bisa mencerminkan trauma yang belum selesai.", b: "Belum tepat. Perhatikan: perubahan mendadak pada emosi dan prestasi." }];
+        var STAGES = [
+            ["Oral", "0-2 tahun", "Pusat kepuasan di mulut: mengemut, mengunyah, menggigit. Anak belajar merasa aman dan percaya, kelekatan (attachment) mulai terbentuk. Kebutuhan yang tak terpenuhi bisa berujung pada sulit makan atau kebiasaan menggigit kuku."],
+            ["Anal", "18 bulan-3 tahun", "Anak senang buang air sehingga sering ingin di kamar mandi. Waktu tepat untuk toilet training: kapan dan di mana harus buang air."],
+            ["Falik", "3-7 tahun", "Masa sangat sensitif. Anak kerap memegang kemaluannya, jadi perlu pengawasan dan metode tepat. Cocok untuk mengajarkan identitas dan peran gender. Menurut Freud, anak juga mulai meniru orang tua sejenis. Pendidikan yang tidak tepat dapat berdampak pada rasa rendah diri dan pemalu."],
+            ["Laten", "7 tahun-pubertas", "Dorongan seksual tidak aktif. Anak lebih tertarik berteman dan menekuni hobi; kemampuan intelektual dan komunikasi berkembang pesat."],
+            ["Genital", "Pubertas dan seterusnya", "Kepuasan seksual kembali berpusat pada alat kelamin, disertai ketertarikan pada lawan jenis."]];
+        var CHAR = [
+            ["Egosentris", "Menilai dari sudut pandang sendiri. Ide kelas: latihan berbagi dan bergiliran."],
+            ["Rasa ingin tahu besar", "Banyak bertanya apa, mengapa, bagaimana. Ide kelas: sediakan waktu tanya jawab dan jawab jujur sesuai usia."],
+            ["Imajinasi tinggi", "Balok bisa jadi pesawat, boneka bisa diajak bicara. Ide kelas: ajarkan batas tubuh lewat boneka dan cerita."],
+            ["Pebelajar ulung", "Otak anak 5-6 tahun mencapai sekitar 90% otak dewasa. Ide kelas: ulangi pesan penting dengan cara berbeda."],
+            ["Emosi cepat berubah", "Gembira, sedih, marah, takut, iri silih berganti dan bersifat sementara. Ide kelas: bantu anak menamai perasaannya."],
+            ["Konsentrasi pendek", "Fokus sekitar 5 menit, tapi daya ingatnya kuat. Ide kelas: sesi singkat dengan lagu dan gerak."],
+            ["Penjelajah", "Selalu ingin mencoba, termasuk hal berbahaya. Ide kelas: awasi dan arahkan ke eksplorasi aman."]];
+        var TOUCH = [
+            { q: "Tos dan adu jempol dengan teman saat bermain.", o: ["Sentuhan oke", "Sentuhan tidak oke"], a: 0, g: "Oke. Tos, jempol, dan jabat tangan adalah cara menunjukkan kasih sayang tanpa menyerahkan kendali atas tubuh.", b: "Coba lagi. Apakah ini membuat anak bahagia dan nyaman?" },
+            { q: "Digelitik terus padahal anak sudah berkata “berhenti”.", o: ["Sentuhan oke", "Sentuhan tidak oke"], a: 1, g: "Tidak oke. Sentuhan apa pun yang membuat anak tidak nyaman harus dihentikan.", b: "Coba lagi. Anak sudah menyatakan tidak nyaman." },
+            { q: "Anak dipaksa mencium pipi om “supaya sopan”.", o: ["Sentuhan oke", "Sentuhan tidak oke"], a: 1, g: "Tidak oke. Anak berhak menolak, termasuk kepada orang dewasa.", b: "Coba lagi. Anak boleh menolak, siapa pun orangnya." },
+            { q: "Anak yang sedih meminta dipeluk Bu Guru, lalu merasa tenang.", o: ["Sentuhan oke", "Sentuhan tidak oke"], a: 0, g: "Oke. Anak memintanya dan merasa nyaman. Tetap hormati kalau suatu hari anak tidak mau.", b: "Coba lagi. Anak yang memintanya dan merasa nyaman." },
+            { q: "Ada yang menyentuh bagian pribadi anak lalu berkata, “Ini rahasia kita ya.”", o: ["Sentuhan oke", "Sentuhan tidak oke"], a: 1, g: "Tidak oke. Ini rahasia tidak baik: harus diceritakan kepada orang dewasa, walau diancam atau diminta oleh orang yang disayangi.", b: "Coba lagi. Perhatikan kata “rahasia kita”." }];
+        var SIM = [
+            { q: "Babak 1. Seorang anak berbisik, “Bu, ada yang suka pegang aku di bagian pribadi.” Reaksimu?", o: ["Kaget dan marah: “Siapa?! Kenapa baru bilang?”", "Dengarkan penuh perhatian tanpa memotong, dan tetap tenang", "Alihkan: “Sudah, jangan dibahas ya.”"], a: 1, g: "Tepat. Mendengarkan penuh perhatian tanpa menghakimi dan tanpa panik membangun rasa percaya.", b: "Reaksi berlebihan atau menghindar bisa membuat anak takut dan berhenti bercerita." },
+            { q: "Babak 2. Anak selesai bercerita. Kalimat terbaik?", o: ["“Kenapa kamu mau dekat-dekat orang itu?”", "“Terima kasih sudah berani cerita. Itu bukan salahmu.”", "“Ceritakan lagi dari awal, lebih detail.”"], a: 1, g: "Tepat. Hargai keberaniannya dan pastikan anak tahu ini bukan kesalahannya. Respons pertama: percaya dan lindungi.", b: "Hindari menyalahkan atau menekan anak. Ia butuh empati dan keyakinan." },
+            { q: "Babak 3. Bagaimana menjaga cerita anak?", o: ["Ceritakan ke banyak guru agar semua waspada", "Jaga privasi anak: tidak diceritakan tanpa seizin anak, kecuali perlu untuk perlindungan lebih lanjut", "Bagikan di grup WhatsApp tanpa menyebut nama"], a: 1, g: "Tepat. Privasi dijaga agar anak tidak merasa dikhianati atau tidak dipercaya.", b: "Menyebarkan cerita bisa membuat anak merasa dikhianati." },
+            { q: "Babak 4. Langkah tindak lanjut yang tepat?", o: ["Menunggu dan melihat dulu", "Meminta anak melupakannya", "Libatkan pihak berwenang, pastikan penanganan medis, dan dukungan psikolog anak"], a: 2, g: "Tepat. Anak butuh penanganan medis, dukungan psikologis, dan pelaporan kepada pihak berwenang. Ia juga perlu merasa dicintai dan tidak sendirian.", b: "Anak butuh tindakan nyata, bukan menunggu atau melupakan." }];
+        var STEPS = ["Ajarkan nama anatomi yang benar, termasuk alat kelamin. Tidak ada usia yang terlalu muda untuk mengenalkan kebenaran.", "Anak berhak menolak, termasuk kepada orang dewasa. Beri alternatif: jabat tangan, jempol, atau tos.", "Ajari anak meminta izin sebelum menyentuh orang lain.", "Bantu anak membedakan sentuhan “oke” dan “tidak oke”.", "Bedakan rahasia yang boleh (kejutan hadiah) dari rahasia tidak baik, yang harus diceritakan walau diancam.", "Tegaskan: jika terjadi hal yang tidak disukai, itu bukan salah anak.", "Bantu anak memilih 5 orang dewasa tepercaya, minimal 3 bukan keluarga. Terus bercerita sampai ada yang percaya."];
+        var WHY = [["Tepat", "Alat kelamin adalah bagian tubuh seperti hidung atau siku. Tidak perlu kode dan tidak ada yang patut dipermalukan."], ["Memberdayakan", "Anak yang punya kosakata lebih berani menolak dan melapor. Anak yang diajari bagian tubuh itu “rahasia” mudah dimanfaatkan pelaku."], ["Tanpa ambiguitas", "Istilah lucu menyulitkan orang dewasa memahami laporan anak, sehingga bisa tidak ditanggapi tepat."]];
+        var PRIN = ["Sesuai usia dan tahap perkembangan", "Bertahap dan berkesinambungan", "Terbuka dan tidak menakut-nakuti", "Metode menyenangkan: bermain, bernyanyi, bercerita", "Melibatkan orang tua dan lingkungan", "Menanamkan nilai moral dan penghargaan pada tubuh"];
+        var SK = "#FFD3B0";
+        function kid(x, y, s, shirt, hair, hc, extra, cls) {
+            hc = hc || "#4A2F1E"; var top = '<path d="M-30 -4 A30 30 0 0 1 30 -4 Q0 -24 -30 -4Z" fill="' + hc + '"/>'; var H = { short: top, pig: top + '<circle cx="-36" cy="4" r="9" fill="' + hc + '"/><circle cx="36" cy="4" r="9" fill="' + hc + '"/>', bun: '<circle cx="0" cy="-34" r="11" fill="' + hc + '"/>' + top }[hair || "short"];
+            return '<g transform="translate(' + x + ',' + y + ') scale(' + s + ')"><g class="' + (cls || "") + '"><rect x="-17" y="82" width="12" height="26" rx="6" fill="#2B3A67"/><rect x="5" y="82" width="12" height="26" rx="6" fill="#2B3A67"/><rect x="-25" y="30" width="50" height="58" rx="20" fill="' + shirt + '"/><circle cx="-29" cy="62" r="8" fill="' + SK + '"/><circle cx="29" cy="62" r="8" fill="' + SK + '"/><circle r="30" fill="' + SK + '"/>' + H + '<circle cx="-10" cy="3" r="4.5" fill="#1B1F4B"/><circle cx="10" cy="3" r="4.5" fill="#1B1F4B"/><circle cx="-8.8" cy="1.6" r="1.5" fill="#fff"/><circle cx="11.2" cy="1.6" r="1.5" fill="#fff"/><circle cx="-19" cy="14" r="5" fill="#FF9AA2" opacity=".75"/><circle cx="19" cy="14" r="5" fill="#FF9AA2" opacity=".75"/><path d="M-8 14 Q0 23 8 14" stroke="#B8452F" stroke-width="2.6" fill="none" stroke-linecap="round"/>' + (extra || "") + '</g></g>'
+        }
+        function star(x, y, d) { return '<path class="tw" style="animation-delay:' + d + 's;stroke:var(--ink);stroke-width:1.5" d="M' + x + ' ' + (y - 9) + ' L' + (x + 3) + ' ' + (y - 3) + ' L' + (x + 9) + ' ' + y + ' L' + (x + 3) + ' ' + (y + 3) + ' L' + x + ' ' + (y + 9) + ' L' + (x - 3) + ' ' + (y + 3) + ' L' + (x - 9) + ' ' + y + ' L' + (x - 3) + ' ' + (y - 3) + 'Z" fill="#FFC531"/>' }
+        function heart(x, y, sc) { return '<path class="hp" transform="translate(' + x + ',' + y + ') scale(' + sc + ')" d="M0 14 C-18 2 -18 -12 -6 -10 C-2 -9 0 -5 0 -4 C0 -5 2 -9 6 -10 C18 -12 18 2 0 14Z" fill="#FF5A4E" style="stroke:var(--ink);stroke-width:2"/>' }
+        function svg(vb, inner) { return '<svg viewBox="' + vb + '" aria-hidden="true">' + inner + '</svg>' }
+        var HAT = '<path d="M-32 -8 Q0 -44 32 -8Z" fill="#8A5A3C"/><rect x="-36" y="-10" width="72" height="7" rx="3" fill="#6B4129"/>';
+        var ARMR = '<path d="M24 40 L70 24" stroke="' + SK + '" stroke-width="11" stroke-linecap="round"/><circle cx="74" cy="22" r="9" fill="' + SK + '"/>';
+        var ARML = '<path d="M-24 40 L-70 24" stroke="' + SK + '" stroke-width="11" stroke-linecap="round"/><circle cx="-74" cy="22" r="9" fill="' + SK + '"/>';
+        var SHIELD = '<g class="flo"><path d="M130 14 L196 40 V98 C196 138 166 166 130 180 C94 166 64 138 64 98 V40Z" fill="#FFC531" style="stroke:var(--ink);stroke-width:4;stroke-linejoin:round"/><path d="M130 30 L180 50 V98 C180 128 158 148 130 160 C102 148 80 128 80 98 V50Z" fill="#FFF3C4"/><circle cx="112" cy="86" r="7" fill="#1B1F4B"/><circle cx="148" cy="86" r="7" fill="#1B1F4B"/><circle cx="114" cy="83" r="2.4" fill="#fff"/><circle cx="150" cy="83" r="2.4" fill="#fff"/><circle cx="98" cy="106" r="7" fill="#FF9AA2" opacity=".8"/><circle cx="162" cy="106" r="7" fill="#FF9AA2" opacity=".8"/><path d="M116 110 Q130 126 144 110" stroke="#B8452F" stroke-width="4" fill="none" stroke-linecap="round"/></g>';
+        var ART = {
+            1: svg("0 0 260 200", SHIELD + kid(34, 100, .6, "#2563B8", "short", "#4A2F1E", "", "bn") + kid(228, 100, .6, "#E8597A", "pig", "#4A2F1E", "", "bn") + star(40, 30, 0) + star(226, 36, .7) + star(130, 196, 1.2)),
+            2: svg("0 0 260 200", [0, 1, 2, 3, 4, 5].map(function (i) { return '<ellipse class="fp" style="animation-delay:' + (i * .5) + 's" cx="' + (120 + i * 24) + '" cy="' + (178 + (i % 2) * 8) + '" rx="7" ry="4" fill="#8A5A3C"/>' }).join('') + kid(70, 66, .85, "#FFC531", "short", "#4A2F1E", HAT, "bn") + '<g class="sweep"><circle cx="170" cy="146" r="26" fill="#BDE8FF" fill-opacity=".55" style="stroke:var(--ink);stroke-width:5"/><path d="M189 166 L214 192" style="stroke:var(--ink);stroke-width:8;stroke-linecap:round"/></g>' + star(220, 40, .4)),
+            3: svg("0 0 260 200", '<g class="spin"><circle cx="220" cy="38" r="16" fill="#FFC531" style="stroke:var(--ink);stroke-width:3"/><path d="M220 8v10M220 58v10M190 38h10M240 38h10M199 17l7 7M241 59l-7-7M241 17l-7 7M199 59l7-7" style="stroke:var(--ink);stroke-width:3;stroke-linecap:round"/></g><ellipse cx="130" cy="192" rx="120" ry="8" fill="#12B5A6" opacity=".35"/>' + kid(50, 147, .35, "#FF7EB6", "short", "#4A2F1E", "", "bn") + kid(120, 131, .5, "#12B5A6", "pig", "#4A2F1E", "", "bn") + kid(196, 109, .7, "#7B61FF", "short", "#4A2F1E", "", "bn") + star(24, 40, 0) + star(100, 60, .8)),
+            4: svg("0 0 260 200", kid(70, 92, .8, "#12B5A6", "short", "#4A2F1E", ARMR, "bn") + kid(190, 92, .8, "#FF7EB6", "pig", "#4A2F1E", ARML, "bn") + star(130, 50, 0) + heart(130, 24, .9)),
+            5: svg("0 0 260 200", kid(70, 86, .85, "#FF7EB6", "bun", "#4A2F1E", "", "bn") + kid(200, 114, .6, "#2563B8", "short", "#4A2F1E", "", "bn") + heart(132, 70, 1.1) + '<rect x="150" y="14" width="90" height="38" rx="19" fill="#fff" style="stroke:var(--ink);stroke-width:3"/><path d="M170 52 L162 66 L184 52Z" fill="#fff"/><circle class="dt" cx="176" cy="33" r="5" fill="#1B1F4B"/><circle class="dt" style="animation-delay:.2s" cx="195" cy="33" r="5" fill="#1B1F4B"/><circle class="dt" style="animation-delay:.4s" cx="214" cy="33" r="5" fill="#1B1F4B"/>')
+        };
+        var FIG = '<svg viewBox="0 0 240 400" role="img" aria-label="Gambar kartun anak berbaju renang dengan area privat berwarna merah"><path d="M84 135 L58 228" stroke="' + SK + '" stroke-width="20" stroke-linecap="round"/><path d="M156 135 L182 228" stroke="' + SK + '" stroke-width="20" stroke-linecap="round"/><circle cx="58" cy="236" r="12" fill="' + SK + '"/><circle cx="182" cy="236" r="12" fill="' + SK + '"/><rect x="96" y="250" width="20" height="112" rx="10" fill="' + SK + '"/><rect x="124" y="250" width="20" height="112" rx="10" fill="' + SK + '"/><ellipse cx="104" cy="370" rx="18" ry="9" fill="#1B1F4B"/><ellipse cx="136" cy="370" rx="18" ry="9" fill="#1B1F4B"/><rect x="108" y="112" width="24" height="26" fill="' + SK + '"/><path d="M82 128 Q120 118 158 128 L162 254 Q120 272 78 254Z" fill="#FF5A4E" style="stroke:var(--ink);stroke-width:4"/><path d="M82 160H158M80 192H160M80 224H160" stroke="#fff" stroke-width="6" opacity=".7"/><circle cx="120" cy="72" r="46" fill="' + SK + '"/><path d="M74 66 A46 46 0 0 1 166 66 Q120 40 74 66Z" fill="#3B2A20"/><circle cx="104" cy="76" r="5" fill="#1B1F4B"/><circle cx="136" cy="76" r="5" fill="#1B1F4B"/><circle cx="92" cy="92" r="7" fill="#FF9AA2" opacity=".75"/><circle cx="148" cy="92" r="7" fill="#FF9AA2" opacity=".75"/><path d="M106 94 Q120 108 134 94" stroke="#B8452F" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>';
+        var MAP = '<h3>Peta tubuhku: ketuk bagian yang berkedip</h3><div class="map"><div class="mapf">' + FIG + '<button class="zone zp" data-z="p" aria-label="Area baju renang" style="left:50%;top:47%;width:44%;height:35%"></button><button class="zone zo" data-z="h" aria-label="Tangan kiri" style="left:24%;top:59%;width:19%;height:11%"></button><button class="zone zo" data-z="h" aria-label="Tangan kanan" style="left:76%;top:59%;width:19%;height:11%"></button><button class="zone zo" data-z="f" aria-label="Wajah" style="left:50%;top:18%;width:44%;height:22%"></button></div><div class="card pan" id="mi">Ketuk bagian tubuh yang berkedip untuk tahu aturannya.</div></div>';
+        var ZI = { p: '<b>Area baju renang (merah)</b><br>Dada, alat kelamin (penis atau vagina), dan bokong. Ini bagian tubuh biasa yang punya nama benar, bukan rahasia. Tidak boleh disentuh, dilihat, atau difoto orang lain, kecuali untuk pemeriksaan kesehatan dengan pendampingan orang tua.', h: '<b>Tangan (hijau)</b><br>Tos, jabat tangan, dan adu jempol adalah cara menyapa yang aman, tanpa menyerahkan kendali atas tubuh.', f: '<b>Wajah dan pipi (hijau)</b><br>Minta izin dulu sebelum memeluk atau mencium. Jika anak berkata tidak, hormati jawabannya, siapa pun orang dewasanya.' };
+        var GROW = '<svg viewBox="0 0 160 230" aria-hidden="true"><ellipse cx="80" cy="214" rx="64" ry="8" fill="#12B5A6" opacity=".4"/><g id="gk">' + kid(80, 82, 1.3, "#7B61FF", "pig", "#4A2F1E", "", "bn") + '</g></svg><p id="gl" class="stat" style="text-align:center;margin:0">Pilih tahap</p>';
+
+        var S4 = ' style="stroke:var(--ink);stroke-width:4;stroke-linejoin:round"';
+        function figf(g) { var f = FIG; if (g == "p") { f = f.replace('<circle cx="120" cy="72" r="46"', '<circle cx="68" cy="88" r="15" fill="#3B2A20"/><circle cx="172" cy="88" r="15" fill="#3B2A20"/><circle cx="120" cy="72" r="46"').replace('<circle cx="104" cy="76"', '<path d="M108 28 L120 38 L132 28 L132 46 L120 38 L108 46Z" fill="#FF7EB6" style="stroke:var(--ink);stroke-width:2"/><circle cx="104" cy="76"') } return f }
+        ZI.p = '<b>Lampu merah: area baju renang</b><br>Dada, alat kelamin (penis atau vagina), dan bokong. Ini bagian tubuh biasa yang punya nama benar, bukan rahasia. Tidak boleh disentuh, dilihat, atau difoto orang lain, kecuali pemeriksaan kesehatan dengan pendampingan orang tua.';
+        ZI.h = '<b>Lampu hijau: tangan</b><br>Tos, jabat tangan, dan adu jempol adalah cara menyapa yang aman, tanpa menyerahkan kendali atas tubuh.';
+        ZI.f = '<b>Lampu kuning: wajah dan pipi</b><br>Minta izin dulu sebelum memeluk atau mencium. Jika anak berkata tidak, hormati jawabannya, siapa pun orang dewasanya.';
+        var LEG = '<h3>Lampu lalu lintas sentuhan</h3><div class="lt">' + [["#2BB673", "Hijau: boleh", "Tos, jabat tangan, adu jempol."], ["#FFC531", "Kuning: minta izin dulu", "Pelukan, ciuman pipi, gendong. Anak boleh bilang tidak."], ["#FF5A4E", "Merah: berhenti", "Area baju renang: tidak boleh disentuh, dilihat, atau difoto, kecuali pemeriksaan kesehatan bersama orang tua."]].map(function (x, i) { return '<div class="card ltc"><span class="lamp" style="background:' + x[0] + ';animation-delay:' + (i * .4) + 's"></span><div><b>' + x[1] + '</b><br>' + x[2] + '</div></div>' }).join('') + '</div>';
+        var TABS = '<div class="tabs" style="margin-top:8px"><button class="tab" data-g="l" aria-selected="true">Anak laki-laki</button><button class="tab" data-g="p" aria-selected="false">Anak perempuan</button></div>';
+        var GIFT = '<svg viewBox="0 0 140 120" aria-hidden="true" style="width:130px;display:block;margin:0 auto 8px"><g class="bn"><rect x="30" y="52" width="80" height="56" rx="6" fill="#FF7EB6"' + S4 + '/><rect x="62" y="52" width="16" height="56" fill="#FFC531"/><rect x="24" y="38" width="92" height="18" rx="6" fill="#FF5A4E"' + S4 + '/><path d="M70 38 C50 12 28 26 52 38 M70 38 C90 12 112 26 88 38" fill="none"' + S4 + '/></g>' + star(20, 24, 0) + star(122, 20, .6) + '</svg>';
+        var LOCK = '<svg viewBox="0 0 140 120" aria-hidden="true" style="width:130px;display:block;margin:0 auto 8px"><g class="flo"><path d="M44 54 V40 a26 26 0 0 1 52 0 V54" fill="none"' + S4 + ' stroke-width="8"/><rect x="30" y="54" width="80" height="58" rx="10" fill="#7B61FF"' + S4 + '/><circle cx="70" cy="80" r="8" fill="#fff"/><rect x="66" y="82" width="8" height="16" rx="3" fill="#fff"/></g><text class="tw" x="118" y="40" font-family="Fredoka,sans-serif" font-size="34" font-weight="700" fill="#FF5A4E">!</text></svg>';
+        var SECRET = '<h3>Dua jenis rahasia</h3><div class="g3" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))"><div class="card pan">' + GIFT + '<b>Rahasia boleh: kejutan</b><br>Seperti hadiah ulang tahun yang akan segera dibuka. Menyenangkan dan tidak menyakiti siapa pun.</div><div class="card pan">' + LOCK + '<b>Rahasia tidak baik</b><br>Rahasia yang membuat takut, sakit hati, atau berkaitan dengan bagian pribadi. Harus diceritakan kepada orang dewasa tepercaya, walau diancam atau diminta orang yang disayangi.</div></div>';
+        function panel(bg, n, t, inner) { return '<div class="card" style="overflow:hidden"><svg viewBox="0 0 160 150" aria-hidden="true" style="display:block;width:100%;background:' + bg + '">' + inner + '</svg><div style="padding:8px 14px"><b>' + n + '. ' + t + '</b></div></div>' }
+        var UP = '<path d="M24 40 L44 4" stroke="' + SK + '" stroke-width="11" stroke-linecap="round"/><circle cx="46" cy="-2" r="9" fill="' + SK + '"/>';
+        var COMIC = '<h3>Tiga langkah: Katakan, Pergi, Ceritakan</h3><div class="g3" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">' +
+            panel("#FFE3E0", 1, "Katakan", kid(52, 62, .78, "#2563B8", "short", "#4A2F1E", UP, "bn") + '<g class="flo"><rect x="82" y="14" width="72" height="36" rx="12" fill="#fff"' + S4 + ' stroke-width="3"/><path d="M92 50 L86 64 L106 50Z" fill="#fff"/><text x="118" y="37" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12" font-weight="700" fill="#C2410C">BERHENTI!</text></g>') +
+            panel("#D9F7F3", 2, "Pergi", '<g transform="rotate(10 60 100)">' + kid(60, 62, .78, "#2563B8", "short", "#4A2F1E", "", "bn") + '</g><path class="fp" d="M110 70 h28 M114 86 h32 M110 102 h26" style="stroke:var(--ink);stroke-width:4;stroke-linecap:round"/>') +
+            panel("#FFE1EE", 3, "Ceritakan", kid(46, 62, .74, "#FF7EB6", "bun", "#4A2F1E", "", "bn") + kid(114, 84, .56, "#2563B8", "short", "#4A2F1E", "", "bn") + heart(82, 26, .9)) + '</div>';
+        var HF = [[20, 90, 1], [58, 40, 1], [96, 28, 1], [134, 42, 2], [172, 76, 2]];
+        var HAND = '<div class="card pan" style="display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:18px;align-items:center;margin-bottom:14px"><svg viewBox="0 0 220 230" aria-hidden="true"><rect x="14" y="130" width="192" height="86" rx="34" fill="' + SK + '"' + S4 + '/>' + HF.map(function (f, i) { return '<g class="wig" style="animation-delay:' + (i * .25) + 's"><rect x="' + f[0] + '" y="' + f[1] + '" width="30" height="' + (150 - f[1]) + '" rx="15" fill="' + SK + '"' + S4 + ' stroke-width="3"/><circle cx="' + (f[0] + 15) + '" cy="' + (f[1] + 17) + '" r="11" fill="' + (f[2] == 1 ? "#12B5A6" : "#FF7EB6") + '"/><text x="' + (f[0] + 15) + '" y="' + (f[1] + 22) + '" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#1B1F4B">' + (i + 1) + '</text></g>' }).join('') + '</svg><div><b>Lima jari, lima orang dewasa tepercaya.</b><br>Tiga jari tosca harus bukan anggota keluarga, karena anak yang dilecehkan umumnya tidak bercerita ke keluarga lebih dulu. Dua jari merah muda boleh siapa saja yang dipercaya anak.</div></div>';
+        function ico(inner, label) { return '<div class="card pan" style="text-align:center"><svg viewBox="0 0 80 80" aria-hidden="true" style="width:84px;display:block;margin:0 auto 6px">' + inner + '</svg><b>' + label + '</b></div>' }
+        var RESP = '<div class="g3" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:8px">' +
+            ico('<path class="hp" d="M30 66 C18 54 18 26 40 20 C60 16 68 34 56 46 C50 54 52 60 44 64 C38 68 34 70 30 66Z" fill="#FFC531"' + S4 + ' stroke-width="3"/><path d="M38 38 C38 30 50 30 50 38 C50 44 44 44 44 50" fill="none"' + S4 + ' stroke-width="3"/><path class="tw" d="M8 32 q-4 10 0 20 M14 28 q-6 14 0 28" fill="none"' + S4 + ' stroke-width="3"/>', "Dengar") +
+            ico('<g class="bn"><circle cx="40" cy="40" r="28" fill="' + SK + '"' + S4 + ' stroke-width="3"/><path d="M26 36 q5 5 10 0 M44 36 q5 5 10 0 M30 52 q10 9 20 0" fill="none"' + S4 + ' stroke-width="3" stroke-linecap="round"/></g>', "Tenang") +
+            ico('<path class="hp" d="M40 68 C8 46 12 18 30 18 C36 18 40 24 40 26 C40 24 44 18 50 18 C68 18 72 46 40 68Z" fill="#FF5A4E"' + S4 + ' stroke-width="3"/>', "Percaya") +
+            ico('<g class="flo"><path d="M40 8 L68 20 V42 C68 58 56 68 40 74 C24 68 12 58 12 42 V20Z" fill="#12B5A6"' + S4 + ' stroke-width="3"/><path d="M26 40 L36 50 L56 30" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>', "Lindungi") + '</div>';
+        var MAPA = LEG + MAP.replace('class="zone zo" data-z="f"', 'class="zone zy" data-z="f"').replace('<div class="map">', TABS + '<div class="map">');
+        /* ---------- builders ---------- */
+        function sec(i, tag, title, lead, body) { return '<section class="m" id="m' + i + '" style="--c:' + COL[i - 1] + '"><div class="wrap"><div class="mh"><div><span class="tag">' + tag + '</span><h2>' + title + '</h2><p class="lead">' + lead + '</p></div><div class="ban">' + ART[i] + '</div></div>' + body + '</div></section>' }
+        function quiz(id, list) { return list.map(function (x, n) { return '<div class="card q" data-q="' + id + '" data-n="' + n + '"><div class="t">' + x.q + '</div><div class="o">' + x.o.map(function (o, k) { return '<button data-k="' + k + '">' + o + '</button>' }).join('') + '</div><div class="fb" aria-live="polite"></div></div>' }).join('') + '<p class="stat" id="st-' + id + '"></p>' }
+        function det(a, b) { return '<details><summary>' + a + '</summary><div>' + b + '</div></details>' }
+        var OWL = `<svg class="owl" viewBox="0 0 200 230" role="img" aria-label="Burung hantu berkacamata memakai jubah pahlawan">
+<path class="s" d="M42 105 Q14 195 56 214 L144 214 Q186 195 158 105Z" fill="#FF5A4E"/>
+<ellipse class="s" cx="100" cy="132" rx="55" ry="70" fill="#7B61FF"/>
+<path class="s" d="M58 76 L50 40 L84 62Z M142 76 L150 40 L116 62Z" fill="#7B61FF"/>
+<ellipse cx="100" cy="158" rx="34" ry="44" fill="#FFF6E5"/>
+<path class="s" d="M100 140 l6 12 13 2 -10 9 3 13 -12 -7 -12 7 3 -13 -10 -9 13 -2z" fill="#FFC531"/>
+<circle class="s" cx="76" cy="94" r="23" fill="#fff"/><circle class="s" cx="124" cy="94" r="23" fill="#fff"/>
+<path class="s" d="M99 94h2" fill="none"/>
+<ellipse class="pu" cx="78" cy="96" rx="8" ry="9" fill="#1B1F4B"/><ellipse class="pu" cx="122" cy="96" rx="8" ry="9" fill="#1B1F4B"/>
+<path class="s" d="M92 110 L108 110 L100 124Z" fill="#FFC531"/>
+<circle cx="56" cy="116" r="7" fill="#FF7EB6" opacity=".8"/><circle cx="144" cy="116" r="7" fill="#FF7EB6" opacity=".8"/>
+<ellipse class="s" cx="82" cy="204" rx="14" ry="7" fill="#FFC531"/><ellipse class="s" cx="118" cy="204" rx="14" ry="7" fill="#FFC531"/>
+</svg>`;
+        function pg(i, tag, title, lead, body, full) { var head = full ? '<div class="mh"><div><span class="tag">' + tag + '</span><h2>' + title + '</h2><p class="lead">' + lead + '</p></div><div class="ban">' + ART[i] + '</div></div>' : '<div class="mini"><span class="tag">' + tag + '</span><b>' + title + '</b></div>'; return '<article class="pg m" style="--c:' + COL[i - 1] + '"><div class="pgi">' + head + body + '</div><div class="pn"></div></article>' }
+        var TT = ["Kenali musuh yang sering menyamar", "Jadi detektif tanda", "Menyelam ke dunia si kecil", "Ajari “tubuhku milikku”", "Jadi pendengar pertama"];
+        var P = [];
+        P.push({ h: '<article class="pg cover"><div class="pgi cv">' + OWL + '<span class="stk">Modul interaktif untuk guru PAUD</span><h1>Penjaga <span>Senyum</span></h1><p class="sub">Misi rahasia di balik senyum si kecil</p><p class="k">Ada 5 misi, 5 lencana, dan satu hal yang tidak boleh disimpan anak seorang diri. Beranikah Ibu dan Bapak Guru membukanya?</p><button class="btn y" id="go">Buka bukunya</button></div></article>' });
+        P.push({ h: "" });
+        P.push({ h: '<article class="pg m" style="--c:#FFC531"><div class="pgi"><div class="mini"><span class="tag">Prolog</span><b>Empat kekuatan super guru</b></div><p class="lead" style="margin:0 0 16px;color:var(--mut)">Guru adalah garda terdepan: sosok yang diteladani dan dipercaya anak. Perannya berjalan seiring dengan orang tua di rumah.</p><div class="g4"><div class="card pan"><h3 style="margin:0 0 4px">Educator</h3>Memberi pengetahuan tentang pentingnya pendidikan seksual.</div><div class="card pan"><h3 style="margin:0 0 4px">Leader</h3>Mengarahkan anak dalam pendidikan seksual.</div><div class="card pan"><h3 style="margin:0 0 4px">Fasilitator</h3>Membantu anak memperoleh informasi agar bimbingan terarah.</div><div class="card pan"><h3 style="margin:0 0 4px">Motivator</h3>Membangkitkan semangat anak menjaga diri, misalnya dengan menutup aurat.</div></div></div><div class="pn"></div></article>' });
+        P.push({ m: 1, f: 1, h: pg(1, "Misi 1", TT[0], "Kekerasan seksual pada anak adalah pemaksaan atau eksploitasi seksual terhadap anak. Ini pelanggaran hak asasi manusia dan berdampak jangka panjang pada kesehatan mental dan fisik anak. Ketuk setiap kartu untuk membaliknya.", '<div class="g3" id="forms">' + FORMS.map(function (f, i) { return '<button class="fl" data-i="' + i + '" aria-label="' + f[0] + '. Ketuk untuk membalik"><i><b>' + f[0] + '<small>ketuk untuk membuka</small></b><u>' + f[1] + '</u></i></button>' }).join('') + '</div><p class="stat" id="st-1"></p>', 1) });
+        P.push({ m: 1, h: pg(1, "Misi 1", "Faktor risiko dan dampak", "", '<h3>Faktor yang meningkatkan risiko</h3><div class="tabs" role="tablist">' + RISK.map(function (r, i) { return '<button class="tab" role="tab" data-r="' + i + '" aria-selected="' + (i == 0) + '">' + r[0] + '</button>' }).join('') + '</div><div class="card pan" id="risk">' + RISK[0][1] + '</div><h3>Dampaknya pada anak</h3>' + IMPACT.map(function (d) { return det(d[0], d[1]) }).join(''), 0) });
+        P.push({ m: 2, f: 1, h: pg(2, "Misi 2", TT[1], "Tanda sering halus. Satu tanda belum tentu bukti, tetapi pola yang berulang pantas diperhatikan. Baca kasusnya, lalu pilih tanda yang paling cocok.", quiz("c", CASES), 1) });
+        P.push({ m: 2, h: pg(2, "Misi 2", "Tujuh kelompok tanda", "", det("Tanda fisik", "Memar di area genital, perdarahan, atau nyeri menetap tanpa penjelasan; anak menghindar saat ditanya.") + det("Perilaku seksual tak sesuai usia", "Komentar atau pengetahuan seksual yang tidak lazim untuk usianya.") + det("Perubahan perilaku dan emosi", "Cemas berlebihan, marah, menarik diri, murung, nilai turun drastis, menghindari orang atau tempat tertentu.") + det("Gangguan makan dan tidur", "Makan berlebihan atau menolak makan, mimpi buruk berulang, takut tidur sendiri.") + det("Regresi perilaku", "Mengompol lagi, mengisap jempol, bersikap lebih kekanak-kanakan.") + det("Kesulitan relasi sosial", "Takut berlebihan pada orang dewasa, terutama figur otoritas atau lawan jenis.") + det("Pengungkapan tidak langsung", "Menyebut “hal buruk” atau “orang jahat”. Tanggapi serius dan telusuri."), 0) });
+        P.push({ m: 3, f: 1, h: pg(3, "Misi 3", TT[2], "Anak usia dini (0 sampai 6 tahun) unik dan sedang belajar sangat cepat. Kenali karakternya agar cara mengajar tepat sasaran.", '<h3>Tujuh karakter anak usia dini</h3><div class="chips" id="chars">' + CHAR.map(function (c, i) { return '<button class="tab" data-ch="' + i + '" aria-pressed="false">' + c[0] + '</button>' }).join('') + '</div><div class="card pan" id="chd">Ketuk salah satu karakter.</div>', 1) });
+        P.push({ m: 3, h: pg(3, "Misi 3", "Tahap perkembangan seksual", "", '<div class="stage" id="stg">' + STAGES.map(function (s, i) { return '<button class="tab" data-s="' + i + '">' + s[0] + '<br><small>' + s[1] + '</small></button>' }).join('') + '</div><div class="gr"><div class="grk">' + GROW + '</div><div class="card pan" id="sd">Anak usia dini berada pada tahap oral, anal, dan falik. Ketuk tiap tahap dan lihat si anak tumbuh.</div></div><p class="stat" id="st-3"></p><h3>Kemampuan anak menerima pendidikan seksual</h3><div class="card pan">Anak belum bisa memahami informasi sendiri. Ia butuh pendampingan: dijelaskan, diulang, diberi contoh. Penyampaian harus bertahap dan berulang, dan orang tua perlu dilibatkan sebagai sasaran penting edukasi.</div>', 0) });
+        P.push({ m: 4, f: 1, h: pg(4, "Misi 4", TT[3], "Pendidikan seksual bukan sekadar anatomi. Ia mencakup moral, nilai, dan hak asasi, dengan tujuan anak mampu menjaga kesehatan, privasi, dan keselamatan dirinya.", det("Tujuan", "Anak memahami jenis kelamin, bagian tubuh, identitas diri, serta cara menjaga kesehatan, kebersihan, keamanan, dan keselamatan tubuh, termasuk batasan privasi dan perlindungan dari kekerasan.") + det("Manfaat", "Anak mengenal nama dan fungsi tubuh, bagian pribadi, dan perbedaan laki-laki dan perempuan; menghargai batas tubuh sendiri dan orang lain; mengenali sentuhan aman dan tidak aman; berani berkata tidak, menjauh, dan meminta tolong; serta terbuka kepada orang tua.") + '<h3>Enam prinsip, centang saat sudah kamu terapkan</h3><div class="chips" id="prin">' + PRIN.map(function (p, i) { return '<button class="tab" data-p="' + i + '" aria-pressed="false">' + p + '</button>' }).join('') + '</div><h3>Mengapa pakai nama anatomi yang benar?</h3><div class="g3">' + WHY.map(function (w) { return '<div class="card pan"><h3 style="margin:0 0 6px">' + w[0] + '</h3>' + w[1] + '</div>' }).join('') + '</div>', 1) });
+        P.push({ m: 4, h: pg(4, "Misi 4", "Peta tubuhku", "", MAPA, 0) });
+        P.push({ m: 4, h: pg(4, "Misi 4", "Rahasia dan tiga langkah", "", SECRET + COMIC, 0) });
+        P.push({ m: 4, h: pg(4, "Misi 4", "Game sentuhan", "", '<h3>Sentuhan oke atau tidak oke?</h3>' + quiz("t", TOUCH), 0) });
+        P.push({ m: 4, h: pg(4, "Misi 4", "Tim tepercaya dan langkah pencegahan", "", '<h3>Game: tim 5 orang dewasa tepercaya</h3><p class="lead" style="margin-bottom:12px">Bantu anak menyusun lima orang dewasa tepercaya. Minimal tiga bukan anggota keluarga.</p>' + HAND + '<div class="pr" id="team">' + [1, 2, 3, 4, 5].map(function (i) { return '<div class="rw"><input placeholder="Orang dewasa tepercaya ke-' + i + '" aria-label="Orang dewasa ke-' + i + '"><button class="tab" data-f="0" aria-pressed="false">Bukan keluarga</button></div>' }).join('') + '</div><p class="stat" id="st-team"></p><h3>Tujuh langkah pencegahan</h3>' + STEPS.map(function (s, i) { return det("Langkah " + (i + 1), s) }).join(''), 0) });
+        P.push({ m: 5, f: 1, h: pg(5, "Misi 5", TT[4], "Jika anak mengungkapkan kekerasan seksual, reaksi pertamamu sangat menentukan. Uji instingmu di empat babak berikut.", quiz("s", SIM), 1) });
+        P.push({ m: 5, h: pg(5, "Misi 5", "Sikap utama dan kartu aksi", "", '<h3>Empat sikap utama</h3>' + RESP + '<h3>Kartu aksi</h3>' + det("Dengar", "Perhatian penuh, tanpa memotong, tanpa menghakimi, tanpa panik.") + det("Tenang dan empati", "Hargai keberanian anak dan tegaskan itu bukan salahnya.") + det("Jaga privasi", "Jangan ceritakan ke pihak lain tanpa seizin anak, kecuali untuk perlindungan lebih lanjut.") + det("Dukungan emosional", "Pastikan anak merasa dicintai dan tidak sendirian. Beri penjelasan sesuai usia. Konseling dengan psikolog anak membantu pemulihan trauma.") + det("Lapor dan medis", "Libatkan pihak berwenang dan pastikan penanganan medis yang tepat."), 0) });
+        P.push({ h: '<article class="pg m" style="--c:#7B61FF"><div class="pgi" style="text-align:center"><h2 style="font-size:clamp(28px,5vw,40px)">Satu rahasia terakhir</h2><p style="max-width:520px;margin:10px auto 0">Anak tidak perlu pahlawan yang sempurna. Anak perlu orang dewasa yang mau mendengar, percaya, dan bertindak. Selesaikan 5 misi untuk membuka sertifikatmu.</p><div class="card cert lock" id="cert"><h3>Sertifikat Guru Penjaga</h3><p>diberikan kepada</p><div class="nm" id="nm">Nama Guru</div><div><input id="nin" placeholder="Ketik namamu di sini" aria-label="Nama guru" style="font:600 16px Nunito;padding:10px 14px;border:3px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink);min-height:44px;width:min(100%,320px)"></div><p style="margin-top:14px" id="cs">Selesaikan semua misi untuk membuka sertifikat.</p></div><p style="margin:20px auto 0;max-width:520px;font-size:15px;color:var(--mut)">Jika ada anak yang membutuhkan perlindungan, libatkan pihak berwenang dan tenaga kesehatan. Layanan pengaduan yang dapat dihubungi antara lain SAPA 129 (Kemen PPPA); periksa kembali nomor terbaru di wilayahmu.</p><p style="margin-top:18px"><button class="btn" id="fin">Tamat! Balik ke Markas Belajar</button></p><p style="margin:14px auto 0;max-width:520px;font-size:13px;color:var(--mut)">Disusun dari materi modul yang diunggah. Modul ini untuk edukasi pendidik dan bukan pengganti konselor atau psikolog anak.</p></div><div class="pn"></div></article>' });
+        var S = {}; P.forEach(function (p, i) { if (p.f) S[p.m] = i }); S.fin = P.length - 1;
+        P[1].h = '<article class="pg m" style="--c:#7B61FF"><div class="pgi"><div class="mini"><span class="tag">Daftar isi</span><b>Peta 5 misi</b></div><p class="lead" style="margin:0 0 14px;color:var(--mut)">Ketuk misi untuk melompat ke halamannya. Selesaikan semuanya untuk membuka sertifikat.</p><div class="pr">' + [1, 2, 3, 4, 5].map(function (i) { return '<button class="card toc" id="toc' + i + '" data-go="' + S[i] + '" style="--c:' + COL[i - 1] + '"><span class="tn">' + i + '</span><span><b>' + NM[i - 1] + '</b><br><small>' + TT[i - 1] + '</small></span><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" fill="none" stroke="#2BB673" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' }).join('') + '<button class="card toc" data-go="' + S.fin + '" style="--c:#7B61FF"><span class="tn">6</span><span><b>Sertifikat</b><br><small>Dibuka setelah 5 misi tuntas</small></span></button></div></div><div class="pn"></div></article>';
+        var BK = $("#book"); BK.insertAdjacentHTML("beforeend", P.map(function (p) { return p.h }).join(""));
+        var PG = [].slice.call(document.querySelectorAll(".pg")), cur = 0;
+        PG.forEach(function (p, i) { p.style.zIndex = PG.length - i; var n = p.querySelector(".pn"); if (n) n.textContent = i + 1 }); PG[0].classList.add("cur");
+        function rings() { var r = $("#rings"); r.innerHTML = ""; var n = Math.floor((BK.clientHeight - 14) / 52); for (var i = 0; i < n; i++)r.insertAdjacentHTML("beforeend", "<i></i>") }
+        function ui() { $("#pi").textContent = (cur + 1) + " / " + PG.length; $("#prev").disabled = cur == 0; $("#next").disabled = cur == PG.length - 1; if (cur == PG.length - 1 && window.onLast) window.onLast() }
+        function go(n) { n = Math.max(0, Math.min(PG.length - 1, n)); if (n == cur) return; var f = cur; cur = n; PG.forEach(function (p, i) { var t = i < n, was = i < f; if (t != was) { p.style.transitionDelay = Math.max(0, t ? (i - f) * 90 : (f - 1 - i) * 90) + "ms"; p.style.zIndex = t ? 100 + i : PG.length - i; p.classList.toggle("turned", t) } p.classList.toggle("cur", i == n) }); var q = PG[n].querySelector(".pgi"); if (q) q.scrollTop = 0; ui() }
+        rings(); ui(); addEventListener("resize", rings);
+        $("#prev").onclick = function () { go(cur - 1) }; $("#next").onclick = function () { go(cur + 1) };
+        document.addEventListener("click", function (e) { var t = e.target.closest("[data-go]"); if (t) go(+t.dataset.go) });
+        document.addEventListener("keydown", function (e) { if (document.body.dataset.v != "modul") return; if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key == "ArrowRight") go(cur + 1); if (e.key == "ArrowLeft") go(cur - 1) });
+        var sx = 0, sy = 0; BK.addEventListener("pointerdown", function (e) { sx = e.clientX; sy = e.clientY }); BK.addEventListener("pointerup", function (e) { var dx = e.clientX - sx, dy = e.clientY - sy; if (Math.abs(dx) > 80 && Math.abs(dy) < 50) go(cur + (dx < 0 ? 1 : -1)) });
+
+        $("#dots").innerHTML = [1, 2, 3, 4, 5].map(function (i) { return '<span class="dot" id="d' + i + '" style="--c:' + COL[i - 1] + '" title="' + NM[i - 1] + '">' + i + '</span>' }).join('');
+        /* ---------- behavior ---------- */
+        function toast(t) { var e = $("#toast"); e.textContent = t; e.className = "toast show"; setTimeout(function () { e.className = "toast" }, 2800) }
+        function boom(el) { var r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; COL.concat(COL).forEach(function (c, i) { var s = document.createElement("span"); s.className = "cf"; s.style.cssText = "left:" + x + "px;top:" + y + "px;background:" + c + ";--x:" + (Math.random() * 300 - 150) + "px;--y:" + (Math.random() * -220 + 40) + "px"; document.body.appendChild(s); setTimeout(function () { s.remove() }, 1300) }) }
+        function finish(i, src) { if (state[i]) return; state[i] = 1; $("#d" + i).className = "dot on"; var tc = $("#toc" + i); if (tc) tc.classList.add("done"); toast("Lencana “" + NM[i - 1] + "” diraih!"); boom(src || $("#d" + i)); var n = Object.keys(state).length; if (n == 5) { $("#cert").classList.remove("lock"); $("#cs").textContent = "Selamat! Kamu resmi menjadi Guru Penjaga."; boom($("#cert")) } }
+        $("#go").onclick = function () { go(1) };
+        $("#th").onclick = function () { var d = document.documentElement, dark = d.getAttribute("data-theme") ? d.getAttribute("data-theme") == "dark" : matchMedia("(prefers-color-scheme:dark)").matches; d.setAttribute("data-theme", dark ? "light" : "dark") };
+        $("#nin").oninput = function () { $("#nm").textContent = this.value.trim() || "Nama Guru" };
+        var flipped = {};
+        document.addEventListener("click", function (e) {
+            var t = e.target.closest("button"); if (!t) return;
+            if (t.classList.contains("fl")) { t.classList.toggle("on"); flipped[t.dataset.i] = 1; var n = Object.keys(flipped).length; $("#st-1").textContent = "Kartu dibuka: " + n + " dari 9"; if (n == 9) finish(1, t) }
+            else if (t.dataset.r !== undefined) { document.querySelectorAll("[data-r]").forEach(function (b) { b.setAttribute("aria-selected", b == t) }); $("#risk").textContent = RISK[t.dataset.r][1] }
+            else if (t.dataset.ch !== undefined) { var on = t.getAttribute("aria-pressed") == "true"; document.querySelectorAll("[data-ch]").forEach(function (b) { b.setAttribute("aria-pressed", "false") }); t.setAttribute("aria-pressed", "true"); $("#chd").textContent = CHAR[t.dataset.ch][1] }
+            else if (t.dataset.s !== undefined) { document.querySelectorAll("[data-s]").forEach(function (b) { b.classList.remove("cur") }); t.classList.add("cur"); var s = STAGES[t.dataset.s]; $("#sd").innerHTML = "<b>" + s[0] + " (" + s[1] + ")</b><br>" + s[2]; t.dataset.v = 1; document.getElementById('gk').style.transform = 'scale(' + [.5, .62, .8, .95, 1.08][t.dataset.s] + ')'; $('#gl').textContent = s[0] + ' (' + s[1] + ')'; var c = document.querySelectorAll("[data-s][data-v]").length; $("#st-3").textContent = "Tahap dipelajari: " + c + " dari 5"; if (c == 5) finish(3, t) }
+            else if (t.dataset.p !== undefined) { t.setAttribute("aria-pressed", t.getAttribute("aria-pressed") != "true"); t.style.background = t.getAttribute("aria-pressed") == "true" ? "#2BB673" : ""; t.style.color = t.getAttribute("aria-pressed") == "true" ? "#0B2A1B" : "" }
+            else if (t.dataset.f !== undefined) { var on2 = t.getAttribute("aria-pressed") == "true"; t.setAttribute("aria-pressed", !on2); t.textContent = on2 ? "Bukan keluarga" : "Keluarga"; t.style.background = on2 ? "" : "#FFC531"; t.style.color = on2 ? "" : "#1B1F4B"; team() }
+            else if (t.dataset.g !== undefined) { document.querySelectorAll('[data-g]').forEach(function (b) { b.setAttribute('aria-selected', b == t) }); document.querySelector('.mapf svg').outerHTML = figf(t.dataset.g) }
+            else if (t.dataset.z !== undefined) { document.querySelectorAll('.zone').forEach(function (b) { b.classList.remove('sel') }); t.classList.add('sel'); $('#mi').innerHTML = ZI[t.dataset.z] }
+            else if (t.dataset.k !== undefined) {
+                var q = t.closest(".q"), id = q.dataset.q, L = { c: CASES, t: TOUCH, s: SIM }[id], it = L[q.dataset.n], fb = q.querySelector(".fb"); if (q.dataset.d) return;
+                if (+t.dataset.k == it.a) { q.dataset.d = 1; t.classList.add("ok"); q.querySelectorAll("button").forEach(function (b) { b.disabled = true }); fb.textContent = it.g; var c2 = document.querySelectorAll('[data-q="' + id + '"][data-d]').length; $("#st-" + id).textContent = "Benar: " + c2 + " dari " + L.length; if (c2 == L.length) { if (id == "c") finish(2, t); if (id == "s") finish(5, t); if (id == "t") { state.t = 1; mix(t) } } }
+                else { t.classList.add("no"); t.disabled = true; fb.textContent = it.b }
+            }
+        });
+        function team() { var rows = document.querySelectorAll("#team .rw"), f = 0, nf = 0, fill = 0; rows.forEach(function (r) { var v = r.querySelector("input").value.trim(), k = r.querySelector("button").getAttribute("aria-pressed") == "true"; if (v) { fill++; k ? f++ : nf++ } }); var ok = fill == 5 && nf >= 3; $("#st-team").textContent = "Terisi " + fill + "/5, bukan keluarga " + nf + " (minimal 3)" + (ok ? ". Tim lengkap!" : ""); if (ok) { state.team = 1; mix($("#st-team")) } }
+        document.addEventListener("input", function (e) { if (e.target.closest("#team")) team() });
+        function mix(src) { if (state.t && state.team) finish(4, src) }
+        /* ================= APLIKASI: pre-test > materi > post-test > nilai ================= */
+        var KEY = "gp_lms1", S = { name: "", pre: null, post: null, tp: null, mat: { modul: 0, video: 0, poster: 0, ai: 0 }, closed: 0 };
+        try { var sv = localStorage.getItem(KEY); if (sv) S = Object.assign(S, JSON.parse(sv)) } catch (e) { }
+        var DB = null, UID = null, SAMPLE = null;
+        if (window.claude && claude.use) { claude.use("sample").then(function (s) { SAMPLE = s }).catch(function () { }); claude.use("db").then(function (d) { DB = d; return claude.use("user") }).then(function (u) { return u && u.id() }).then(function (id) { UID = id }).catch(function () { }) }
+        function remote() { if (!DB || !UID || !S.name) return; try { DB.collection("hasil").doc(UID).set({ nama: S.name, pre: S.pre ? S.pre.score : null, post: S.post ? S.post.score : null, materi: S.mat, waktu: new Date().toISOString() }).catch(function () { }) } catch (e) { } }
+        function save() { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { } remote() }
+        var QB = [
+            { q: "Kekerasan seksual pada anak adalah…", o: ["Pemaksaan atau eksploitasi seksual terhadap anak", "Hukuman fisik karena anak nakal", "Pertengkaran antarteman di kelas", "Candaan antarorang dewasa"], a: 0 },
+            { q: "Contoh kekerasan seksual tanpa kontak fisik adalah…", o: ["Memukul anak", "Membujuk anak lewat internet dan mengirim konten seksual", "Menjewer anak yang nakal", "Memarahi anak di depan kelas"], a: 1 },
+            { q: "Sebagian besar pelaku kekerasan seksual pada anak berasal dari…", o: ["Orang asing di jalan", "Lingkungan dekat korban", "Orang yang tinggal jauh", "Selalu orang yang tidak dikenal"], a: 1 },
+            { q: "Anak yang lama tidak mengompol lalu mengompol dan mengisap jempol lagi menunjukkan tanda…", o: ["Regresi perilaku", "Prestasi akademik", "Pertumbuhan normal", "Kelelahan biasa"], a: 0 },
+            { q: "Menurut teori Freud, tahap perkembangan seksual anak usia 3 sampai 7 tahun adalah tahap…", o: ["Oral", "Anal", "Falik", "Genital"], a: 2 },
+            { q: "Mengapa anak perlu diajari nama anatomi yang benar?", o: ["Agar anak merasa malu", "Agar anak berani menolak dan laporannya mudah dipahami", "Agar anak cepat dewasa", "Supaya anak tidak bertanya lagi"], a: 1 },
+            { q: "Guru yang memberi pengetahuan tentang pentingnya pendidikan seksual berperan sebagai…", o: ["Educator", "Motivator", "Fasilitator", "Leader"], a: 0 },
+            { q: "Sentuhan yang harus dihentikan adalah…", o: ["Tos dengan teman", "Pelukan yang diminta anak karena sedih", "Sentuhan yang membuat anak tidak nyaman, bahkan dari orang yang dikenal", "Jabat tangan saat bersalaman"], a: 2 },
+            { q: "Rahasia yang harus diceritakan anak adalah…", o: ["Kejutan hadiah ulang tahun", "Rahasia yang membuat takut atau berkaitan dengan bagian pribadinya", "Rencana bermain bersama teman", "Makanan favorit di sekolah"], a: 1 },
+            { q: "Anak sebaiknya punya lima orang dewasa tepercaya. Minimal berapa yang bukan keluarga?", o: ["1", "2", "3", "5"], a: 2 },
+            { q: "Reaksi pertama terbaik saat anak bercerita adalah…", o: ["Marah dan bertanya kenapa baru cerita", "Mendengarkan dengan tenang tanpa memotong, lalu berkata bahwa itu bukan salahnya", "Menyuruh anak melupakannya", "Menanyakan detail berulang-ulang"], a: 1 },
+            { q: "Tindak lanjut yang tepat setelah anak mengungkapkan kekerasan seksual adalah…", o: ["Menunggu dan melihat dulu", "Melibatkan pihak berwenang, penanganan medis, dan psikolog anak", "Meminta anak diam", "Membicarakannya di grup percakapan"], a: 1 }];
+        var ST = [{ k: "pre", t: "Pemanasan Dulu", d: "12 soal santai buat tahu start-mu. Tenang, belum ada yang menghakimi!", c: "#7B61FF" }, { k: "materi", t: "Markas Belajar", d: "Buku ajaib, video seru, poster kece, dan latihan bareng AI.", c: "#12B5A6" }, { k: "post", t: "Uji Nyali", d: "Soal yang sama. Yuk lihat seberapa jauh kamu naik level.", c: "#FFC531" }, { k: "nilai", t: "Papan Skor", d: "Intip skor awal, skor akhir, dan lonjakan kerenmu.", c: "#FF5A4E" }];
+        var LOCKSVG = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="margin-right:4px;vertical-align:-2px"><rect x="4" y="10" width="16" height="11" rx="3" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
+        function lk() { return { pre: false, materi: !S.pre || (!!S.closed && !S.post), post: !S.closed, nilai: !S.post } }
+        function dn(k) { return k == "pre" ? !!S.pre : k == "materi" ? !!S.closed : k == "post" ? !!S.post : false }
+        var MSG = { materi: function () { return S.closed ? "Markas Belajar sudah ditutup. Saatnya Uji Nyali!" : "Pemanasan dulu ya, baru Markas Belajar terbuka!" }, post: function () { return "Tuntaskan dulu semua di Markas Belajar, baru Uji Nyali terbuka." }, nilai: function () { return "Selesaikan Uji Nyali dulu buat mengintip Papan Skor." } };
+        function show(v) {
+            if (["materi", "modul", "video", "poster", "ai"].indexOf(v) >= 0 && (!S.pre || (S.closed && !S.post))) { toast(MSG.materi()); v = "home" }
+            document.querySelectorAll(".view").forEach(function (e) { e.classList.toggle("on", e.id == "v-" + v) }); document.body.dataset.v = v; window.scrollTo(0, 0);
+            if (v == "modul") setTimeout(rings, 60); if (v == "home") renderHome(); if (v == "materi") renderMateri(); if (v == "nilai") renderNilai(); vStop(); Object.keys(gt).forEach(function (k) { clearInterval(gt[k]) }); if (v == "video" || v == "poster") emb(v); if (v == "ai") aiInit()
+        }
+        function renderHome() { var L = lk(); $("#steps").innerHTML = ST.map(function (s, i) { var d = dn(s.k), l = L[s.k]; return '<button class="card stp ' + (l ? "lock" : d ? "dn" : "go") + '" data-step="' + s.k + '" style="--c:' + s.c + '"><span class="tn">' + (i + 1) + '</span><span class="sx"><b>' + s.t + '</b><br><small>' + s.d + '</small></span><span class="chip">' + (l ? LOCKSVG + "Masih digembok" : d ? (s.k == "materi" && S.post ? "Buka lagi" : "Beres!") : "Gas!") + '</span></button>' }).join(''); $("#nama").value = S.name || ""; $("#uji").hidden = location.hash != "#uji" }
+        /* ---------- tes ---------- */
+        var T = null;
+        function startTest(type) {
+            var nm = $("#nama").value.trim(); if (!nm && !S.name) { toast("Isi namamu dulu ya."); $("#nama").focus(); return } if (nm) S.name = nm;
+            T = (S.tp && S.tp.type == type) ? S.tp : { type: type, i: 0, ans: [] }; S.tp = T; save(); show("test"); renderQ()
+        }
+        function renderQ() {
+            var q = QB[T.i], tot = QB.length, sel = T.ans[T.i]; $("#tt").textContent = (T.type == "pre" ? "Pemanasan Dulu" : "Uji Nyali"); $("#tp").style.width = (T.i / tot * 100) + "%"; $("#tn").textContent = "Soal " + (T.i + 1) + " dari " + tot; $("#tq").textContent = q.q;
+            $("#to").innerHTML = q.o.map(function (o, k) { return '<button class="opt' + (sel === k ? " sel" : "") + '" data-opt="' + k + '"><span class="ol">' + "ABCD"[k] + '</span><span class="ot"></span></button>' }).join('');
+            document.querySelectorAll("#to .ot").forEach(function (e, k) { e.textContent = q.o[k] }); $("#tnx").disabled = sel === undefined; $("#tnx").textContent = T.i == tot - 1 ? "Beres!" : "Lanjut, gas!"; $("#tbox").hidden = false; $("#tdone").hidden = true
+        }
+        function finishTest() {
+            var c = 0; T.ans.forEach(function (a, i) { if (a === QB[i].a) c++ }); S[T.type] = { score: Math.round(c / QB.length * 100), correct: c, ans: T.ans.slice() }; var ty = T.type; S.tp = null; T = null; save();
+            $("#tbox").hidden = true; $("#tdone").hidden = false; $("#tdt").textContent = ty == "pre" ? "Pemanasan beres!" : "Uji Nyali tuntas!"; $("#tdp").textContent = ty == "pre" ? "Mantap! Markas Belajar sudah terbuka. Skormu disimpan dulu, nanti muncul di Papan Skor." : "Keren banget! Saatnya mengintip Papan Skor-mu."; $("#tdb").textContent = ty == "pre" ? "Balik ke beranda" : "Intip Papan Skor"; $("#tdb").dataset.to = ty == "pre" ? "home" : "nilai"; boom($("#tdb"))
+        }
+        /* ---------- materi ---------- */
+        function markMat(k) { if (S.mat[k]) return; S.mat[k] = 1; save(); toast("Satu bagian beres, kece!") }
+        function renderMateri() {
+            var M = S.mat, all = M.modul && M.video && M.poster;
+            document.querySelectorAll("[data-mat]").forEach(function (e) { e.classList.toggle("dn", !!M[e.dataset.mat]); e.querySelector(".chip").textContent = M[e.dataset.mat] ? "Beres!" : "Buka" });
+            $("#mfin").disabled = !(all || S.post); $("#mfin").textContent = S.post ? "Balik ke beranda" : "Sudah puas belajar, ke beranda!"; $("#mhint").textContent = S.post ? "Uji Nyali sudah beres, jadi Markas Belajar terbuka lagi. Ulas materi kapan saja kamu mau!" : all ? "Mantap, semua bagian wajib sudah beres! Latihan AI itu bonus." : "Beresin dulu buku ajaib, video seru, dan poster kece ya."; $("#mcf").hidden = true
+        }
+        window.onLast = function () { markMat("modul") };
+        /* ---------- nilai ---------- */
+        function ring(sc, c, l) { var C2 = 2 * Math.PI * 52; return '<div class="rg"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--ink)" stroke-opacity=".15" stroke-width="12"/><circle class="arc" cx="60" cy="60" r="52" fill="none" stroke="' + c + '" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + C2 + '" stroke-dashoffset="' + (C2 * (1 - sc / 100)) + '" transform="rotate(-90 60 60)"/></svg><b>' + sc + '</b><span>' + l + '</span></div>' }
+        function renderNilai() {
+            if (!S.post) { $("#nbody").textContent = "Nilai belum tersedia."; return } var a = S.pre ? S.pre.score : 0, b = S.post.score, d = b - a, pr = b >= 80 ? "Guru Penjaga Jagoan" : b >= 60 ? "Guru Penjaga Naik Daun" : "Ayo semangat, level berikutnya menunggu!";
+            $("#nm2").textContent = S.name; $("#rgs").innerHTML = ring(a, "#7B61FF", "Skor awal") + ring(b, "#12B5A6", "Skor akhir"); $("#nd").textContent = (d >= 0 ? "+" : "") + d + " poin"; $("#np").textContent = pr;
+            var w = []; QB.forEach(function (q, i) { if (S.post.ans[i] !== q.a) w.push(i) }); var L = $("#nrev"); L.innerHTML = "";
+            if (!w.length) { L.textContent = "Semua jawabanmu benar. Luar biasa, juara!" } else { w.forEach(function (i) { var e = document.createElement("div"); e.className = "card pan"; var h = document.createElement("b"); h.textContent = QB[i].q; var p = document.createElement("p"); p.textContent = "Jawaban benar: " + QB[i].o[QB[i].a]; e.appendChild(h); e.appendChild(p); L.appendChild(e) }) }
+            $("#nsum").textContent = S.post.correct + " dari " + QB.length + " soal di Uji Nyali berhasil kamu jawab benar."; setTimeout(function () { boom($("#rgs")) }, 400)
+        }
+        /* ---------- video interaktif ---------- */
+        function strip(s) { return s.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "") }
+        function nest(s, x, y, w, h, vb) { return s.replace(/<svg[^>]*>/, '<svg x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" viewBox="' + vb + '">') }
+        var SAD = '<path d="M-10 10 h20 v16 h-20z" fill="' + SK + '"/><path d="M-8 23 Q0 14 8 23" stroke="#B8452F" stroke-width="2.6" fill="none" stroke-linecap="round"/><path class="tw" d="M-14 10 q-3 6 0 9 q3 -3 0 -9z" fill="#5BB5FF"/>';
+        function V(bg, inner) { return '<svg viewBox="0 0 400 225" class="vid" role="img" aria-label="Adegan video"><rect width="400" height="225" fill="' + bg + '"/><ellipse cx="200" cy="222" rx="230" ry="26" fill="#12B5A6" opacity=".25"/>' + inner + '</svg>' }
+        var GIFTN = nest(GIFT.replace(/<svg[^>]*>/, "<svg>"), 20, 50, 150, 128, "0 0 140 120"), LOCKN = nest(LOCK.replace(/<svg[^>]*>/, "<svg>"), 230, 50, 150, 128, "0 0 140 120");
+        var SC = [
+            { art: V("#E4DCFF", '<g transform="translate(150,6) scale(.55)"><g class="owl" style="animation:none">' + strip(OWL) + '</g></g>' + star(60, 50, 0) + star(340, 60, .6) + star(100, 170, 1)), lines: ["Halo, Bu dan Pak Guru! Aku Hoot si burung hantu.", "Hari ini kita belajar menjaga si kecil dari kekerasan seksual.", "Ayo ikut misi rahasia di balik senyum anak!"] },
+            { art: V("#FFE3E0", kid(120, 72, 1.25, "#2563B8", "short", "#4A2F1E", SAD, "bn") + kid(280, 72, 1.25, "#FF7EB6", "bun", "#4A2F1E", "", "bn")), lines: ["Dimas biasanya ceria, tapi minggu ini ia murung dan mengisap jempol lagi.", "Satu tanda belum tentu bukti, tetapi pola yang berulang perlu diperhatikan.", "Guru yang peka mencatat, mengamati, dan mengajak anak bicara dengan tenang."], q: { t: "Apa langkah terbaik Bu Guru?", o: ["Memarahi Dimas supaya tidak cengeng", "Mengamati pola dan mengajak bicara dengan tenang", "Mengabaikan, nanti juga membaik"], a: 1 } },
+            { art: V("#D9F7F3", '<rect x="50" y="30" width="60" height="165" rx="26" fill="#1B1F4B"/><circle class="hp" cx="80" cy="66" r="18" fill="#FF5A4E"/><circle class="hp" style="animation-delay:.3s" cx="80" cy="112" r="18" fill="#FFC531"/><circle class="hp" style="animation-delay:.6s" cx="80" cy="158" r="18" fill="#2BB673"/><text x="130" y="70" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#1B1F4B">Merah: berhenti</text><text x="130" y="116" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#1B1F4B">Kuning: minta izin</text><text x="130" y="162" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#1B1F4B">Hijau: boleh</text>' + nest(FIG, 300, 6, 96, 213, "0 0 240 400")), lines: ["Ajarkan nama bagian tubuh yang benar, tanpa kode dan tanpa rasa malu.", "Area baju renang adalah bagian pribadi: dada, alat kelamin, dan bokong.", "Ingat lampu lalu lintas: hijau boleh, kuning minta izin, merah berhenti."] },
+            { art: V("#FFF0C2", kid(110, 72, 1.2, "#12B5A6", "pig", "#4A2F1E", UP, "bn") + kid(300, 62, 1.5, "#F59E0B", "short", "#3B2A20", "", "bn") + '<g class="flo"><rect x="170" y="14" width="96" height="42" rx="18" fill="#fff" style="stroke:var(--ink);stroke-width:3"/><text x="218" y="42" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="20" font-weight="700" fill="#C2410C">TIDAK!</text></g>'), lines: ["Seorang om memaksa mencium pipi Sinta supaya terlihat sopan.", "Sinta boleh menolak. Anak berhak berkata tidak, bahkan kepada orang dewasa.", "Alternatif aman: tos, jabat tangan, atau adu jempol."], q: { t: "Sinta menolak dicium. Apa yang sebaiknya Bu Guru lakukan?", o: ["Menyuruh Sinta menurut agar sopan", "Mendukung Sinta dan menawarkan tos atau jabat tangan", "Menertawakan penolakannya"], a: 1 } },
+            { art: V("#FFE1EE", GIFTN + LOCKN + '<text x="95" y="30" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#1B1F4B">Kejutan: boleh</text><text x="305" y="30" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#C2410C">Rahasia buruk: ceritakan</text>'), lines: ["Rahasia kejutan hadiah boleh, karena akan segera terbuka dan menyenangkan.", "Rahasia yang membuat takut atau berkaitan dengan bagian pribadi harus diceritakan.", "Walau diancam atau diminta orang yang disayangi, anak tetap boleh bercerita."], q: { t: "Mana rahasia yang harus diceritakan?", o: ["Kado ulang tahun untuk ibu", "Om bilang: jangan bilang siapa-siapa soal sentuhannya", "Rencana main petak umpet"], a: 1 } },
+            { art: V("#E0F2E8", kid(110, 72, 1.25, "#FF7EB6", "bun", "#4A2F1E", "", "bn") + kid(260, 100, .95, "#2563B8", "short", "#4A2F1E", "", "bn") + heart(190, 60, 1.6)), lines: ["Hari ini Sinta berbisik kepada Bu Guru dan mulai bercerita.", "Dengarkan penuh perhatian, tetap tenang, tanpa memotong dan tanpa menghakimi.", "Katakan: terima kasih sudah berani cerita, itu bukan salahmu."], q: { t: "Kalimat terbaik setelah anak bercerita?", o: ["Kenapa baru bilang sekarang?", "Terima kasih sudah berani cerita. Itu bukan salahmu.", "Jangan dibahas lagi ya"], a: 1 } },
+            { art: V("#E4DCFF", '<g transform="translate(120,5) scale(.8)">' + strip(SHIELD.replace('<g class="flo">', '<g class="flo">')) + '</g>'.replace("", "") + star(50, 60, 0) + star(350, 50, .5) + star(330, 170, 1)), lines: ["Jaga privasi anak, lalu libatkan pihak berwenang, tenaga medis, dan psikolog anak.", "Selamat! Kamu sudah menjadi Guru Penjaga."] }];
+        var vs = { i: 0, l: 0, on: 0, t: null, snd: 0, wait: 0, doneQ: {} };
+        function vSpeak(t) { if (!vs.snd || !window.speechSynthesis) return; try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = "id-ID"; speechSynthesis.speak(u) } catch (e) { } }
+        function vInit() { $("#vstage").innerHTML = SC[vs.i].art; vDraw(); $("#vq").hidden = true }
+        function vDraw() { var s = SC[vs.i]; $("#vstage").innerHTML = s.art; $("#vcap").textContent = s.lines[vs.l]; $("#vseg").innerHTML = SC.map(function (x, i) { return '<i class="' + (i < vs.i ? "d" : i == vs.i ? "c" : "") + '"></i>' }).join(''); $("#vplay").textContent = vs.on ? "Jeda" : (vs.i == SC.length - 1 && vs.l == s.lines.length - 1 && S.mat.video ? "Putar ulang" : "Putar"); vSpeak(s.lines[vs.l]) }
+        function vStop() { vs.on = 0; clearTimeout(vs.t); try { window.speechSynthesis && speechSynthesis.cancel() } catch (e) { } }
+        function vNext() { if (!vs.on || vs.wait) return; var s = SC[vs.i]; if (vs.l < s.lines.length - 1) { vs.l++; vDraw(); vTime() } else if (s.q && !vs.doneQ[vs.i]) { vAsk(s.q) } else if (vs.i < SC.length - 1) { vs.i++; vs.l = 0; vDraw(); vTime() } else { vs.on = 0; vDraw(); markMat("video"); boom($("#vplay")) } }
+        function vTime() { clearTimeout(vs.t); vs.t = setTimeout(vNext, 3600 + SC[vs.i].lines[vs.l].length * 45) }
+        function vAsk(q) { vs.wait = 1; vs.on = 0; clearTimeout(vs.t); $("#vq").hidden = false; $("#vqt").textContent = q.t; $("#vqo").innerHTML = q.o.map(function (o, k) { return '<button class="opt" data-vq="' + k + '"><span class="ol">' + "ABC"[k] + '</span><span class="ot"></span></button>' }).join(''); document.querySelectorAll("#vqo .ot").forEach(function (e, k) { e.textContent = q.o[k] }); $("#vqf").textContent = ""; $("#vplay").textContent = "Putar" }
+        /* ---------- e-poster ---------- */
+        function pst(c, t, sub, inner) { return '<div class="poster" style="--c:' + c + '"><div class="pt"><h2>' + t + '</h2><p>' + sub + '</p></div>' + inner + '<div class="pf">Guru Penjaga · Lindungi si kecil mulai dari kelas</div></div>' }
+        var POS = [
+            function () { return pst("#2BB673", "Lampu lalu lintas sentuhan", "Tiga warna untuk menjaga tubuh anak.", '<div class="pfig"><div><div class="pcap">Anak laki-laki</div>' + figf("l") + '</div><div><div class="pcap">Anak perempuan</div>' + figf("p") + '</div></div><div class="lt">' + LEG.replace(/^<h3>.*?<\/h3><div class="lt">/, "").replace(/<\/div>$/, "") + '</div>') },
+            function () { return pst("#FF5A4E", "Katakan. Pergi. Ceritakan.", "Tiga langkah berani anak saat merasa tidak nyaman.", COMIC.replace(/^<h3>.*?<\/h3>/, "")) },
+            function () { return pst("#7B61FF", "Rahasia dan lima jari tepercaya", "Rahasia boleh vs rahasia yang harus diceritakan.", SECRET.replace(/^<h3>.*?<\/h3>/, "") + HAND) },
+            function () { return pst("#FFC531", "Tujuh langkah pencegahan", "Pegangan cepat untuk guru dan orang tua.", '<div class="pr">' + STEPS.map(function (s, i) { return '<div class="card pan" style="display:flex;gap:12px;align-items:flex-start"><span class="tn" style="--c:#FFC531;flex:none">' + (i + 1) + '</span><span>' + s + '</span></div>' }).join('') + '</div>') }];
+        var pv = {};
+        function poShow(i) { document.querySelectorAll("[data-po]").forEach(function (b) { b.setAttribute("aria-selected", +b.dataset.po == i) }); $("#pbox").innerHTML = POS[i](); pv[i] = 1; if (Object.keys(pv).length == POS.length) markMat("poster") }
+        function poInit() { poShow(0) }
+        /* ---------- simulasi AI ---------- */
+        var SCN = [{ id: "a", who: "Sinta, anak perempuan TK berusia 5 tahun", ctx: "Seorang om (kerabat) menyuruh Sinta merahasiakan sesuatu dan Sinta takut serta bingung. Sinta hanya memberi petunjuk samar bahwa ada rahasia dengan om dan ia tidak mau pulang.", open: "Bu Guru… Sinta nggak mau pulang ke rumah. (menunduk) Kata Om, jangan bilang-bilang ke siapa-siapa…", name: "Sinta (5 th)" },
+        { id: "b", who: "Dimas, anak laki-laki TK berusia 4 tahun", ctx: "Dimas belakangan mengompol lagi, takut ke kamar mandi sendirian, dan takut pada seorang pengasuh di tempat penitipan. Ia hanya mengatakan tidak suka dan takut, tanpa detail.", open: "Bu Guru, Dimas nggak mau ditinggal sendiri… Dimas takut sama Kak Rudi.", name: "Dimas (4 th)" }];
+        var AI = { sc: null, h: [], busy: 0 };
+        function aiInit() { $("#aisc").hidden = false; $("#aichat").hidden = true; $("#aifb").hidden = true; $("#aino").hidden = !!SAMPLE; $("#aisc").querySelectorAll("button").forEach(function (b) { b.disabled = !SAMPLE }) }
+        function aiStart(id) { AI.sc = SCN.filter(function (s) { return s.id == id })[0]; AI.h = [{ r: "a", t: AI.sc.open }]; $("#aisc").hidden = true; $("#aichat").hidden = false; $("#aifb").hidden = true; $("#aiwho").textContent = AI.sc.name; aiDraw() }
+        function aiDraw() { var L = $("#ailog"); L.innerHTML = ""; AI.h.forEach(function (m) { var d = document.createElement("div"); d.className = "bub " + (m.r == "a" ? "ch" : "gu"); d.textContent = m.t; L.appendChild(d) }); L.scrollTop = L.scrollHeight; $("#aiend").disabled = AI.h.filter(function (m) { return m.r == "g" }).length < 3 }
+        function transcript() { return AI.h.map(function (m) { return (m.r == "a" ? "Anak: " : "Guru: ") + m.t }).join("\n") }
+        function aiSend() {
+            var v = $("#aiin").value.trim(); if (!v || AI.busy || !SAMPLE) return; AI.h.push({ r: "g", t: v }); $("#aiin").value = ""; AI.busy = 1; $("#aisend").disabled = true; AI.h.push({ r: "a", t: "…" }); aiDraw();
+            var p = "Ini simulasi pelatihan guru PAUD tentang cara menanggapi anak yang mengungkapkan hal yang membuatnya takut. Kamu memerankan " + AI.sc.who + ". " + AI.sc.ctx + "\nATURAN: Bicara seperti anak kecil, 1 sampai 3 kalimat pendek, bahasa Indonesia sederhana, boleh ragu atau diam. Jangan pernah menjelaskan detail seksual atau bagian tubuh apa pun; cukup petunjuk samar seperti takut, tidak nyaman, atau rahasia. Jika guru menyalahkan, memarahi, menekan, atau menginterogasi, anak menjadi diam, takut, atau menangis dan berhenti bercerita. Jika guru tenang, hangat, mendengarkan, dan menegaskan bahwa itu bukan salah anak, anak sedikit lebih terbuka (tetap samar) dan merasa lega. Tetap dalam peran. Balas HANYA dengan ucapan anak berikutnya (boleh dengan tindakan singkat dalam tanda kurung).\n\nPercakapan:\n" + transcript().replace(/\nAnak: …$/, "") + "\nAnak:";
+            SAMPLE(p, { cache: false, modelTier: "quick", onText: function (o) { AI.h[AI.h.length - 1].t = o.text || "…"; aiDraw() } }).then(function (r) { AI.h[AI.h.length - 1].t = (r.text || "").trim() || "(diam)"; aiDraw() }).catch(function (e) { AI.h[AI.h.length - 1].t = "(Simulasi AI sedang tidak dapat merespons. Coba kirim lagi.)"; aiDraw() }).then(function () { AI.busy = 0; $("#aisend").disabled = false; $("#aiin").focus() })
+        }
+        function aiEnd() {
+            if (AI.busy || !SAMPLE) return; AI.busy = 1; $("#aiend").disabled = true; $("#aifb").hidden = false; $("#aifbt").textContent = "Pelatih sedang menilai responsmu…";
+            var p = "Kamu pelatih guru PAUD. Nilai respons GURU pada simulasi berikut saat seorang anak memberi petunjuk samar tentang kekerasan seksual. Rubrik: mendengarkan (tidak memotong, penuh perhatian), tenang (tidak panik atau marah), tidak menyalahkan (menegaskan bukan salah anak), privasi (menjaga cerita anak), tindak lanjut (melibatkan pihak berwenang, tenaga medis, psikolog anak) serta tidak menginterogasi atau mengajukan pertanyaan memancing. Beri umpan balik hangat dan singkat dalam bahasa Indonesia sederhana. Balas HANYA JSON: {\"skor\":0-100,\"ringkas\":\"...\",\"kekuatan\":[\"...\"],\"perbaikan\":[\"...\"],\"kalimat_contoh\":\"satu kalimat teladan\"}.\n\nPercakapan:\n" + transcript();
+            SAMPLE.json(p, { cache: false, modelTier: "quick" }).then(function (r) {
+                var b = $("#aifbt"); b.textContent = ""; var h = document.createElement("b"); h.textContent = "Skor latihan: " + (r.skor != null ? r.skor : "-") + " / 100"; b.appendChild(h); function add(t, arr) { if (!arr || !arr.length) return; var e = document.createElement("p"); e.style.marginTop = "8px"; var s = document.createElement("b"); s.textContent = t; e.appendChild(s); var ul = document.createElement("ul"); arr.forEach(function (x) { var li = document.createElement("li"); li.textContent = x; ul.appendChild(li) }); e.appendChild(ul); b.appendChild(e) }
+                var p0 = document.createElement("p"); p0.textContent = r.ringkas || ""; b.appendChild(p0); add("Sudah bagus", r.kekuatan); add("Bisa diperbaiki", r.perbaikan); if (r.kalimat_contoh) { var q = document.createElement("p"); q.style.marginTop = "8px"; q.textContent = "Contoh kalimat: " + r.kalimat_contoh; b.appendChild(q) } markMat("ai")
+            }).catch(function () { $("#aifbt").textContent = "Penilaian belum bisa ditampilkan. Coba lagi." }).then(function () { AI.busy = 0; $("#aiend").disabled = false })
+        }
+        var EM = { video: { f: "vfr", src: "https://drive.google.com/file/d/1kzyS0L2TA4fU4hjJ02D_lQ_gObQvYKsh/preview", b: "vdone", w: "vwait", s: 30 }, poster: { f: "pfr", src: "https://www.canva.com/design/DAHcRc_Cv4M/xgB0EuWhp-XxTHSLy8zdFQ/view?embed", b: "pdone", w: "pwait", s: 20 } }, gt = {};
+        function emb(k) { var e = EM[k], f = $("#" + e.f); if (!f.getAttribute("src")) f.setAttribute("src", e.src); var b = $("#" + e.b), w = $("#" + e.w); if (S.mat[k]) { b.disabled = false; w.textContent = "Bagian ini sudah beres. Boleh dilihat lagi kapan saja."; return } var n = e.s; b.disabled = true; w.textContent = "Tombol selesai aktif dalam " + n + " detik…"; gt[k] = setInterval(function () { n--; if (n <= 0) { clearInterval(gt[k]); b.disabled = false; w.textContent = "Sudah selesai? Tekan tombolnya." } else w.textContent = "Tombol selesai aktif dalam " + n + " detik…" }, 1000) }
+        /* ---------- pengendali ---------- */
+        document.addEventListener("click", function (e) {
+            var t = e.target.closest("button"); if (!t) return; var d = t.dataset;
+            if (d.step) {
+                var k = d.step, L = lk(); if (L[k]) { t.classList.remove("shake"); void t.offsetWidth; t.classList.add("shake"); toast(MSG[k]()); return } if (dn(k) && (k == "pre" || k == "post")) { toast(k == "pre" ? "Pemanasan sudah beres." : "Uji Nyali sudah beres."); return }
+                if (k == "pre" || k == "post") startTest(k); else show(k)
+            }
+            else if (d.opt !== undefined && T) { T.ans[T.i] = +d.opt; save(); renderQ() }
+            else if (t.id == "tnx" && T) { if (T.i < QB.length - 1) { T.i++; save(); renderQ() } else finishTest() }
+            else if (t.id == "tdb") { show(d.to) }
+            else if (d.mat) { show(d.mat) }
+            else if (t.id == "mfin") { if (S.post) show("home"); else $("#mcf").hidden = false }
+            else if (t.id == "mcn") { $("#mcf").hidden = true }
+            else if (t.id == "mcy") { S.closed = 1; save(); toast("Markas dikunci. Saatnya Uji Nyali!"); show("home") }
+            else if (d.back) { show(d.back) }
+            else if (t.id == "fin") { show("materi") }
+            else if (t.id == "vdone") { markMat("video"); show("materi") }
+            else if (t.id == "pdone") { markMat("poster"); show("materi") }
+            else if (t.id == "vplay") { if (vs.on) { vStop(); vDraw() } else { if (vs.i == SC.length - 1 && vs.l == SC[vs.i].lines.length - 1) { vs.i = 0; vs.l = 0 } vs.on = 1; vs.wait = 0; vDraw(); vTime() } }
+            else if (t.id == "vrep") { vStop(); vs.i = 0; vs.l = 0; vs.doneQ = {}; vs.wait = 0; $("#vq").hidden = true; vDraw() }
+            else if (t.id == "vsnd") { vs.snd = !vs.snd; t.textContent = "Suara: " + (vs.snd ? "nyala" : "mati"); if (!vs.snd) try { speechSynthesis.cancel() } catch (x) { } }
+            else if (d.vq !== undefined) { var q = SC[vs.i].q; if (+d.vq == q.a) { vs.doneQ[vs.i] = 1; $("#vqf").textContent = "Tepat! Video dilanjutkan…"; document.querySelectorAll("#vqo button").forEach(function (b) { b.disabled = true }); t.classList.add("sel"); setTimeout(function () { $("#vq").hidden = true; vs.wait = 0; vs.on = 1; vNext() }, 1400) } else { t.disabled = true; $("#vqf").textContent = "Belum tepat. Coba pilihan lain." } }
+            else if (d.po !== undefined) { poShow(+d.po) }
+            else if (d.sc) { aiStart(d.sc) }
+            else if (t.id == "aisend") { aiSend() }
+            else if (t.id == "aiend") { aiEnd() }
+            else if (t.id == "aiexit") { show("materi") }
+            else if (t.id == "hb") { show("home") }
+            else if (t.id == "uji") { S = { name: "", pre: null, post: null, tp: null, mat: { modul: 0, video: 0, poster: 0, ai: 0 }, closed: 0 }; save(); show("home"); toast("Data uji coba direset.") }
+        });
+        $("#aiin").addEventListener("keydown", function (e) { if (e.key == "Enter" && !e.shiftKey) { e.preventDefault(); aiSend() } });
+        $("#tiles").innerHTML = [["modul", "Buku Ajaib", "Balik-balik halaman, buka kartu, dan main game.", ART[4]], ["video", "Video Seru", "Tonton video interaktif sampai habis.", ART[2]], ["poster", "Poster Kece", "Pelajari poster desain Canva ini.", ART[3]]].map(function (x) { return '<button class="card tile" data-mat="' + x[0] + '"><div class="tart">' + x[3] + '</div><b>' + x[1] + '</b><p>' + x[2] + '</p><span class="chip">Buka</span></button>' }).join('');
+        renderHome();
+
+    </script>
+</body>
+
+</html>

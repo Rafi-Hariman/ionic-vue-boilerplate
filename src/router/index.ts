@@ -6,27 +6,11 @@ import type { Role } from '@/types';
 
 function menuRoutes(role: Role): RouteRecordRaw[] {
   return navigation[role].map((item): RouteRecordRaw => ({
-    path: item.id,
+    path: item.path.split('/').pop()!,
     name: `${role}-${item.id}`,
     component:
-      role === 'respondent' && item.id === 'home'
-        ? () => import('../views/respondent/HomePage.vue')
-        : role === 'respondent' && item.id === 'materials'
-          ? () => import('../views/respondent/MaterialsPage.vue')
-          : role === 'respondent' && item.id === 'profile'
-            ? () => import('../views/respondent/ProfilePage.vue')
-            : role === 'respondent' && item.id === 'surveys'
-              ? () => import('../views/respondent/SurveysPage.vue')
-              : role === 'admin' && item.id === 'overview'
-                ? () => import('../views/admin/OverviewPage.vue')
-                : role === 'admin' && item.id === 'respondents'
-                  ? () => import('../views/admin/RespondentsPage.vue')
-                  : role === 'admin' && item.id === 'results'
-                    ? () => import('../views/admin/ResultsPage.vue')
-                    : role === 'admin' && item.id === 'content'
-                      ? () => import('../views/admin/ContentPage.vue')
-                      : () => import('../views/NavigationPage.vue'),
-    props: { title: item.label, profile: item.id === 'profile' },
+      role === 'admin' ? () => import('../views/v3/AdminPage.vue') : () => import('../views/v3/LearningPage.vue'),
+    props: { page: item.id === 'profile' ? 'account' : item.id },
     meta: { title: item.label },
   }));
 }
@@ -46,7 +30,7 @@ const routes: RouteRecordRaw[] = [
     path: '/register',
     name: 'register',
     meta: { guestOnly: true, title: 'Create Account' },
-    component: () => import('../views/auth/RegisterPage.vue'),
+    redirect: '/login',
   },
   {
     path: '/forgot-password',
@@ -65,6 +49,27 @@ const routes: RouteRecordRaw[] = [
     children: [
       { path: '', redirect: '/app/home' },
       ...menuRoutes('respondent'),
+      { path: 'profile', redirect: '/app/account' },
+      { path: 'surveys', redirect: '/app/stages' },
+      {
+        path: 'pretest',
+        component: () => import('../views/v3/TestPage.vue'),
+        props: { type: 'pretest' },
+        meta: { title: 'Pretest' },
+      },
+      {
+        path: 'posttest',
+        component: () => import('../views/v3/TestPage.vue'),
+        props: { type: 'posttest' },
+        meta: { title: 'Posttest' },
+      },
+      { path: 'simulation', component: () => import('../views/v3/SimulationPage.vue'), meta: { title: 'Simulasi AI' } },
+      ...(['module', 'video', 'poster'] as const).map((kind): RouteRecordRaw => ({
+        path: `materials/${kind}`,
+        component: () => import('../views/v3/MediaPage.vue'),
+        props: { kind },
+        meta: { title: kind === 'module' ? 'Modul interaktif' : kind === 'video' ? 'Video' : 'E-poster' },
+      })),
       {
         path: 'materials/:id',
         component: () => import('../views/respondent/MaterialDetailPage.vue'),
@@ -76,7 +81,13 @@ const routes: RouteRecordRaw[] = [
     path: '/admin',
     component: () => import('../components/layout/AdminShell.vue'),
     meta: { role: 'admin' },
-    children: [{ path: '', redirect: '/admin/overview' }, ...menuRoutes('admin')],
+    children: [
+      { path: '', redirect: '/admin/overview' },
+      ...menuRoutes('admin'),
+      { path: 'dashboard', redirect: '/admin/overview' },
+      { path: 'users', redirect: '/admin/respondents' },
+      { path: 'content', component: () => import('../views/admin/ContentPage.vue'), meta: { title: 'Konten' } },
+    ],
   },
   {
     path: '/session-error',

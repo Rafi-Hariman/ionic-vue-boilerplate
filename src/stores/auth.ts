@@ -46,6 +46,9 @@ export const useAuthStore = defineStore('auth', () => {
     if (pending) await pending;
     if (!ready.value) await run(() => authService.restoreSession());
   }
+  function loginPresentation(email: string): Promise<void> {
+    return run(() => authService.loginPresentation(email));
+  }
   function login(input: LoginInput): Promise<void> {
     return run(() => authService.login(input));
   }
@@ -64,5 +67,5 @@ export const useAuthStore = defineStore('auth', () => {
       return null;
     });
   }
-  return { user, ready, loading, error, isAuthenticated, restore, login, register, logout };
+  return { user, ready, loading, error, isAuthenticated, restore, login, loginPresentation, register, logout };
 });

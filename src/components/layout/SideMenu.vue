@@ -19,6 +19,16 @@
               aria-hidden="true"
             /><span>{{ item.label }}</span>
           </RouterLink>
+          <template v-if="role === 'respondent'"
+            ><RouterLink
+              v-for="entry in learningLinks"
+              :key="entry.path"
+              :to="entry.path"
+              :class="{ active: route.path === entry.path }"
+              :aria-current="route.path === entry.path ? 'page' : undefined"
+              >{{ entry.label }}</RouterLink
+            ></template
+          >
         </nav>
         <div class="menu-bottom">
           <nav v-if="profile" aria-label="Akun">
@@ -49,6 +59,14 @@ import { isNavigationActive, navigation } from '@/config/navigation';
 import type { Role } from '@/types';
 const props = defineProps<{ role: Role; contentId: string }>();
 const route = useRoute();
+const learningLinks = [
+  { path: '/app/pretest', label: 'Pretest' },
+  { path: '/app/materials/module', label: 'Modul interaktif' },
+  { path: '/app/materials/video', label: 'Video' },
+  { path: '/app/materials/poster', label: 'E-poster' },
+  { path: '/app/simulation', label: 'Simulasi AI' },
+  { path: '/app/posttest', label: 'Posttest' },
+];
 const mainItems = computed(() => navigation[props.role].filter((item) => item.id !== 'profile'));
 const profile = computed(() => navigation[props.role].find((item) => item.id === 'profile'));
 </script>
@@ -57,7 +75,7 @@ const profile = computed(() => navigation[props.role].find((item) => item.id ===
   --width: 264px;
   --min-width: 264px;
   --max-width: 264px;
-  --border: 0;
+  --border: 2px solid var(--app-text);
 }
 ion-content {
   --background: var(--app-surface);
@@ -66,10 +84,11 @@ ion-content {
   display: flex;
   flex-direction: column;
   min-height: 100%;
-  padding: max(36px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  background: var(--app-surface);
+  padding: max(28px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
 }
 header {
-  padding: 0 16px 32px;
+  padding: 0 16px 20px;
 }
 header p {
   margin: 6px 0 0;
@@ -84,15 +103,15 @@ header .brand {
 }
 nav {
   display: grid;
-  gap: 8px;
+  gap: 4px;
 }
 a {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 48px;
-  padding: 12px 16px;
-  border-radius: var(--app-radius-pill);
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: var(--app-radius-control);
   color: var(--app-muted);
   text-decoration: none;
 }
@@ -111,7 +130,7 @@ ion-icon {
 }
 .menu-bottom {
   display: grid;
-  gap: 8px;
+  gap: 4px;
   margin-top: auto;
   padding-top: 32px;
 }

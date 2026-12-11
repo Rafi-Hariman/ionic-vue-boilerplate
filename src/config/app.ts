@@ -1,5 +1,5 @@
 export const appConfig = {
-  name: 'Sehat Bersama',
+  name: 'Modul Interaktif',
   description: 'Pendamping penelitian dan edukasi kesehatan.',
   allowRegister: true,
   showScoreToRespondent: false,

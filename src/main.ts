@@ -2,9 +2,6 @@ import { IonicVue } from '@ionic/vue';
 import { createPinia } from 'pinia';
 import { createApp } from 'vue';
 
-import '@fontsource/pt-sans/400.css';
-import '@fontsource/pt-sans/700.css';
-
 import App from './App.vue';
 import router from './router';
 import { installGuards } from './router/guards';
@@ -29,6 +26,7 @@ import '@ionic/vue/css/display.css';
 import './theme/variables.css';
 import './theme/global.css';
 import './theme/admin.css';
+import './theme/client.css';
 
 const pinia = createPinia();
 installGuards(router, pinia);

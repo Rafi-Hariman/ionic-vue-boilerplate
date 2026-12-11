@@ -7,6 +7,7 @@ import { isValidEmail, validateRegistration } from '@/utils/validation';
 
 export interface AuthService {
   login(input: LoginInput): Promise<User>;
+  loginPresentation(email: string): Promise<User>;
   register(input: RegisterInput): Promise<User>;
   restoreSession(): Promise<User | null>;
   logout(): Promise<void>;
@@ -20,6 +21,28 @@ async function digest(password: string, userId: string): Promise<string> {
 }
 
 export const authService: AuthService = {
+  async loginPresentation(email) {
+    const normalized = email.trim().toLowerCase();
+    if (!isValidEmail(normalized)) throw new Error('Enter a valid email address.');
+    const db = readDatabase();
+    let user = db.users.find((entry) => entry.email === normalized);
+    if (!user) {
+      user = {
+        id: crypto.randomUUID(),
+        email: normalized,
+        name: normalized === 'admin@gmail.com' ? 'Admin' : 'Peserta',
+        role: normalized === 'admin@gmail.com' ? 'admin' : 'respondent',
+        consentAt: null,
+      };
+      db.users.push(user);
+    }
+    // Explicit presentation allowlist. This is not Google authentication or production authorization.
+    user.role = normalized === 'admin@gmail.com' ? 'admin' : 'respondent';
+    writeDatabase(db);
+    await this.logout();
+    storageService.write('session', { userId: user.id }, 'session');
+    return structuredClone(user);
+  },
   async login(input) {
     await delay();
     const db = readDatabase();

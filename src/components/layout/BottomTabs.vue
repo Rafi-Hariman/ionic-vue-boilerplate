@@ -1,5 +1,5 @@
 <template>
-  <IonTabBar slot="bottom" class="bottom-tabs" aria-label="Navigasi utama">
+  <IonTabBar slot="bottom" class="bottom-tabs" :class="{ 'admin-tabs': role === 'admin' }" aria-label="Navigasi utama">
     <IonTabButton
       v-for="item in navigation[role]"
       :key="item.id"
@@ -25,11 +25,11 @@ const route = useRoute();
 <style scoped>
 .bottom-tabs {
   --background: var(--app-surface);
-  --border: 0;
+  --border: 2px solid var(--app-text);
   height: calc(64px + var(--ion-safe-area-bottom, 0px));
   padding-bottom: var(--ion-safe-area-bottom, 0px);
-  border-radius: var(--app-radius-card) var(--app-radius-card) 0 0;
-  box-shadow: var(--app-shadow-soft);
+  border-radius: 0;
+  box-shadow: none;
 }
 ion-tab-button {
   --color: var(--app-muted);

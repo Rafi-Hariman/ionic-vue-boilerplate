@@ -10,10 +10,11 @@ describe('shared navigation configuration', () => {
     expect(isNavigationActive('/app/materials-other', material)).toBe(false);
     expect(isNavigationActive('/app/surveys', material)).toBe(false);
   });
-  it('has four unique routes per role with active and outline icons', () => {
+  it('has five respondent tabs and four admin tabs with distinct icons', () => {
     for (const items of Object.values(navigation)) {
-      expect(items).toHaveLength(4);
-      expect(new Set(items.map((item) => item.path)).size).toBe(4);
+      const count = items === navigation.respondent ? 5 : 4;
+      expect(items).toHaveLength(count);
+      expect(new Set(items.map((item) => item.path)).size).toBe(count);
       for (const item of items) {
         expect(item.icon).toBeTruthy();
         expect(item.outlineIcon).toBeTruthy();
