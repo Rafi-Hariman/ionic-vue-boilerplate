@@ -12,7 +12,7 @@
             type="button"
             aria-label="Tutup kuesioner"
             :disabled="confirming || sending"
-            @click="router.replace('/app/surveys')"
+            @click="router.replace('/app/surveys', participantTransition)"
           >
             <IonIcon :icon="closeOutline" aria-hidden="true" />
           </button>
@@ -27,8 +27,8 @@
       <main class="session-page survey-question-page">
         <SkeletonList v-if="loading" />
         <ErrorState v-else-if="error" :message="error" @retry="load" />
-        <section v-else-if="question" class="section-stack">
-          <p class="example-note">Contoh penelitian · Pilih satu jawaban.</p>
+        <section v-else-if="question" :key="question.id" class="section-stack">
+          <p class="example-note">Pilih satu jawaban.</p>
           <h2 :id="headingId" ref="questionHeading" tabindex="-1">{{ question.text }}</h2>
           <fieldset
             ref="optionsGroup"
@@ -107,6 +107,7 @@ import { surveysService } from '@/services/surveys';
 import { useAuthStore } from '@/stores/auth';
 import { useSurveysStore } from '@/stores/surveys';
 import type { Survey } from '@/types';
+import { focusInView, participantDialog, participantTransition } from '@/utils/participantMotion';
 
 const auth = useAuthStore();
 const surveys = useSurveysStore();
@@ -164,7 +165,7 @@ async function load(): Promise<void> {
     if (request !== generation || auth.user?.id !== userId) return;
     if (submissions.some((submission) => submission.surveyId === surveyId)) {
       finished = true;
-      router.replace(donePath);
+      router.replace(donePath, participantTransition);
       return;
     }
     const draft = await surveysService.loadDraft(userId, surveyId);
@@ -220,7 +221,7 @@ async function showQuestion(index: number): Promise<void> {
   validationError.value = '';
   submitError.value = '';
   await nextTick();
-  questionHeading.value?.focus();
+  if (active) focusInView(questionHeading.value);
 }
 async function move(direction: number): Promise<void> {
   if (busy.value || !survey.value) return;
@@ -232,7 +233,7 @@ async function advance(): Promise<void> {
   if (busy.value || !survey.value || !question.value) return;
   if (!answers.value[question.value.id]) {
     validationError.value = 'Pilih satu jawaban sebelum melanjutkan.';
-    optionsGroup.value?.querySelector<HTMLInputElement>('input')?.focus();
+    focusInView(optionsGroup.value?.querySelector<HTMLInputElement>('input'));
     return;
   }
   if (!isLast.value) {
@@ -250,6 +251,7 @@ async function advance(): Promise<void> {
   submitError.value = '';
   try {
     const alert = await alertController.create({
+      ...participantDialog(),
       header: 'Kirim jawaban?',
       message: 'Pastikan semua jawaban sudah sesuai. Jawaban yang dikirim tidak dapat diubah.',
       buttons: [
@@ -265,7 +267,7 @@ async function advance(): Promise<void> {
     await surveys.submit(userId, surveyId, { ...answers.value });
     finished = true;
     dirty.value = false;
-    router.replace(donePath);
+    router.replace(donePath, participantTransition);
   } catch (cause) {
     submitError.value = cause instanceof Error ? cause.message : 'Jawaban belum dapat dikirim. Coba lagi.';
   } finally {
@@ -280,6 +282,7 @@ async function checkLeave(): Promise<boolean> {
   if (pendingSave) await pendingSave;
   if (!dirty.value) return true;
   const alert = await alertController.create({
+    ...participantDialog(),
     header: 'Draft belum tersimpan',
     message: 'Tetap di sini untuk mencoba menyimpan lagi, atau keluar tanpa menyimpan perubahan terakhir.',
     buttons: [
@@ -422,8 +425,10 @@ h2 {
   padding-block: 12px max(20px, env(safe-area-inset-bottom));
 }
 .survey-footer-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px;
 }
 .survey-previous {

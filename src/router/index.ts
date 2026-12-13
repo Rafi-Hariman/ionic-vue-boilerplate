@@ -5,14 +5,20 @@ import { navigation } from '@/config/navigation';
 import type { Role } from '@/types';
 
 function menuRoutes(role: Role): RouteRecordRaw[] {
-  return navigation[role].map((item): RouteRecordRaw => ({
-    path: item.path.split('/').pop()!,
-    name: `${role}-${item.id}`,
-    component:
-      role === 'admin' ? () => import('../views/v3/AdminPage.vue') : () => import('../views/v3/LearningPage.vue'),
-    props: { page: item.id === 'profile' ? 'account' : item.id },
-    meta: { title: item.label },
-  }));
+  return navigation[role].map((item): RouteRecordRaw => {
+    const path = item.path.split('/').pop()!;
+    if (role === 'respondent' && item.id === 'stages') {
+      return { path, name: `${role}-${item.id}`, redirect: '/app/home' };
+    }
+    return {
+      path,
+      name: `${role}-${item.id}`,
+      component:
+        role === 'admin' ? () => import('../views/v3/AdminPage.vue') : () => import('../views/v3/LearningPage.vue'),
+      props: { page: item.id === 'profile' ? 'account' : item.id },
+      meta: { title: item.label },
+    };
+  });
 }
 
 const routes: RouteRecordRaw[] = [
@@ -23,7 +29,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/login',
     name: 'login',
-    meta: { guestOnly: true, title: 'Log in' },
+    meta: { guestOnly: true, title: 'Login' },
     component: () => import('../views/auth/LoginPage.vue'),
   },
   {
@@ -85,8 +91,10 @@ const routes: RouteRecordRaw[] = [
       { path: '', redirect: '/admin/overview' },
       ...menuRoutes('admin'),
       { path: 'dashboard', redirect: '/admin/overview' },
-      { path: 'users', redirect: '/admin/respondents' },
-      { path: 'content', component: () => import('../views/admin/ContentPage.vue'), meta: { title: 'Konten' } },
+      { path: 'users', redirect: '/admin/results' },
+      { path: 'respondents', redirect: '/admin/results' },
+      { path: 'export', redirect: '/admin/results' },
+      { path: 'content', redirect: '/admin/overview' },
     ],
   },
   {

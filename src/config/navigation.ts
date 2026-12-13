@@ -9,12 +9,8 @@ import {
   personOutline,
   statsChart,
   statsChartOutline,
-  people,
-  peopleOutline,
   documentText,
   documentTextOutline,
-  download,
-  downloadOutline,
 } from 'ionicons/icons';
 
 import type { Role } from '@/types';
@@ -36,9 +32,7 @@ export const navigation: Record<Role, NavigationItem[]> = {
   ],
   admin: [
     { id: 'overview', label: 'Dashboard', path: '/admin/overview', icon: statsChart, outlineIcon: statsChartOutline },
-    { id: 'respondents', label: 'Data Pengguna', path: '/admin/respondents', icon: people, outlineIcon: peopleOutline },
-    { id: 'results', label: 'Hasil Tes', path: '/admin/results', icon: documentText, outlineIcon: documentTextOutline },
-    { id: 'export', label: 'Ekspor Data', path: '/admin/export', icon: download, outlineIcon: downloadOutline },
+    { id: 'results', label: 'Hasil', path: '/admin/results', icon: documentText, outlineIcon: documentTextOutline },
   ],
 };
 export function isNavigationActive(path: string, item: NavigationItem): boolean {

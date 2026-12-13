@@ -15,19 +15,14 @@
         >URL video embed (opsional)<input v-model="videoUrl" type="url" placeholder="https://www.youtube.com/embed/…"
       /></label>
       <p class="admin-editor-note">
-        Gunakan materi berlabel Contoh. Video mendukung URL HTTPS embed YouTube atau Vimeo.
+        Video mendukung URL HTTPS embed YouTube atau Vimeo.
       </p>
     </fieldset>
     <p v-if="validation || error" class="save-error" role="alert">{{ validation || error }}</p>
-    <div class="admin-actions">
+    <div class="admin-actions form-actions">
+      <button class="admin-button" type="button" :disabled="busy" @click="$emit('cancel')">Batal</button>
       <button class="admin-button admin-button-primary" type="submit" :disabled="busy">
-        {{ busy ? 'Menyimpan…' : 'Simpan materi' }}</button><button
-        class="admin-button"
-        type="button"
-        :disabled="busy"
-        @click="$emit('cancel')"
-      >
-        Batal
+        {{ busy ? 'Menyimpan…' : 'Simpan materi' }}
       </button>
     </div>
   </form>

@@ -1,5 +1,12 @@
 # Konversi gaya client V3
 
+> **Kelanjutan batch 03:** default demo kini persisten di browser. Integrasi Firebase Google, Firestore/Vercel API dan Gemini tersedia pada source, belum diaktifkan atau diverifikasi runtime. [Laporan batch 03](../revision/IMPLEMENTATION-BATCH-03.md) dan [setup backend](../revision/BACKEND-SETUP.md) menjelaskan kondisi aktual. Klaim hasil pengujian di laporan historis berikut bukan bukti kelulusan revisi batch 01–03.
+
+> **Revisi aktif — 12 Desember 2026:** navigasi responden sekarang kontekstual tanpa sidebar/bottom tabs; `/app/stages` dialihkan ke Beranda. Flipbook dipindahkan dari Beranda ke halaman Modul dan memakai konfirmasi selesai di parent. Login berbahasa Indonesia dan tetap jelas berstatus demo. Admin memakai permukaan clean dengan statistik sebelum tindakan prioritas. Bagian laporan V3 di bawah merupakan catatan historis, bukan spesifikasi navigasi aktif. Rincian implementasi dan batasan: [batch pertama revisi](../revision/IMPLEMENTATION-BATCH-01.md). Pengujian batch ini tidak dijalankan sesuai instruksi pengguna.
+
+> **Kelanjutan batch 02:** instrumen aktif memakai 10 pengetahuan + 10 sikap dari dokumen klien. Konfirmasi tinjauan e-poster dummy dapat melanjutkan demo. Detail submission admin dan CSV tersedia pada source; data tetap dalam memori. Lihat [laporan batch 02](../revision/IMPLEMENTATION-BATCH-02.md). Catatan fixture dan e-poster di bawah menyimpan kondisi historis sebelum revisi; runtime/visual QA batch 02 belum dijalankan.
+
+
 Branch: `design/client-bold-v3`. Lingkup: antarmuka Ionic Vue yang clickable, tanpa backend/OAuth/AI nyata. Mode terang memakai krem `#FFF6E5`, indigo `#1B1F4B`, kartu putih ber-outline dan shadow offset. Font Fredoka/Nunito disimpan lokal di `public/fonts`, beserta lisensi OFL.
 
 ## Keputusan yang diterapkan
@@ -75,3 +82,12 @@ Hasil eksekusi 12 Desember 2026:
 - Typecheck E2E dan format TypeScript/Vue diperiksa terpisah.
 
 Screenshot Playwright berada pada `test-results/client-*.png` (artefak lokal, diabaikan Git). Suite E2E template lama belum dimigrasikan atau dijalankan sebagai klaim kelulusan V3.
+
+
+### Komunikasi buku di Beranda
+
+`FlipbookEmbed.vue` membuka MessageChannel ke iframe sandbox `public/flipbook/index.html`. Parent mengirim `restore` dan `navigate`; iframe mengirim `ready`, `progress`, dan `scroll`. Port hanya diterima iframe dari `window.parent`; payload progres divalidasi service Vue. Iframe tetap hanya memiliki `allow-scripts` (origin opaque), sehingga transfer port awal memakai targetOrigin `*`, tanpa data akun. Listener dan port ditutup saat halaman Ionic ditinggalkan atau komponen dilepas.
+
+`src/stores/flipbook.ts` dan `src/services/flipbook.ts` menyimpan posisi halaman, halaman dikunjungi, misi selesai, serta maksimal 200 log posisi/misi per akun di memori. Data bertahan selama aplikasi terbuka dan terpisah antar akun; refresh menghapusnya. Saat iframe dimuat ulang, posisi dan lencana dipulihkan, sedangkan jawaban latihan/input nama tetap lokal di iframe. Isi input bebas tidak dikirim ke Vue. Progres ini terpisah dari penyelesaian modul pada alur riset; membaca buku di Beranda tidak melewati prasyarat pretest.
+
+Guliran vertikal mengonsumsi ruang isi halaman buku terlebih dahulu. Sisa delta diteruskan ke scroll element IonContent lewat port dan digabung per animation frame. Gesture horizontal dan pinch zoom tidak dicegat. Mode standalone tetap memakai scroll browser biasa ketika tidak ada port.

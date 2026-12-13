@@ -65,7 +65,7 @@ Boilerplate mempercepat pembuatan frontend penelitian dengan alur domain utama, 
 
 1. Tamu membuka login, registrasi, atau pemulihan kata sandi mock.
 2. Responden masuk lalu menyelesaikan pre-test.
-3. Responden membuka materi yang telah terbuka, menandai seluruh materi selesai, lalu mengisi post-test.
+3. Responden membuka materi yang telah terbuka. Setelah mengonfirmasi penyelesaian tiap materi, responden kembali otomatis ke halaman awal Materi, lalu mengisi post-test.
 4. Draft kuesioner dipulihkan saat kembali; kiriman dikonfirmasi dan hanya dapat dilakukan sekali per kuesioner.
 5. Admin masuk ke ringkasan, daftar responden, hasil, atau konten dan dapat mengekspor hasil.
 6. Guard mengarahkan pengguna berdasarkan status sesi dan role.

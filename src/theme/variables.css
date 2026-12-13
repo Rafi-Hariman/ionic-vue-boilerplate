@@ -1,8 +1,122 @@
 @import url('/fonts/fredoka.css');
 @import url('/fonts/nunito.css');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@500;700;800&family=Nunito+Sans:wght@400;600;700;800&display=swap');
 
 :root {
+  --app-client-width: 820px;
+  --app-client-video-width: 940px;
+  --app-client-wide-width: 1120px;
+  --app-client-gutter: 16px;
+  --app-client-gap: 16px;
+  --app-video-disabled: #8a8ba6;
+  --app-video-radius-player: 14px;
+  --app-video-radius-control: 8px;
+  --app-material-mint: #dff0e8;
+  --app-material-peach: #fbe5dd;
+  --app-material-complete: #3fa66b;
+  --app-material-progress: #f28c28;
+  --app-material-hover-shadow: 5px 6px 0 var(--app-sim-ink);
+  --app-eval-shadow: 4px 5px 0 var(--app-sim-ink);
+  --app-eval-badge-shadow: 2px 3px 0 var(--app-sim-ink);
+  --app-eval-radius-card: 20px;
+  --app-eval-radius-badge: 12px;
+  --app-eval-radius-note: 16px;
+  --app-sim-bg: #fef5e4;
+  --app-sim-ink: #1d1f4d;
+  --app-sim-muted: #4a4c86;
+  --app-sim-tint: #e8e0fa;
+  --app-sim-brand: #5b3fa0;
+  --app-sim-avatar: #f6c94c;
+  --app-sim-error: #a3201a;
+  --app-sim-hover: #fffcf5;
+  --app-sim-button-hover: #2b2e6b;
+  --app-sim-line: rgba(29, 31, 77, 0.18);
+  --app-sim-shadow: 5px 6px 0 var(--app-sim-ink);
+  --app-sim-shadow-pressed: 2px 3px 0 var(--app-sim-ink);
+  --app-sim-radius-card: 24px;
+  --app-sim-radius-note: 18px;
+  --app-sim-radius-logo: 9px;
+  --app-sim-index-shadow: 4px 5px 0 var(--app-sim-ink);
+  --app-sim-index-radius: 20px;
+  --app-sim-index-note-radius: 16px;
+  --app-chat-bg: #100f2b;
+  --app-chat-text: #f3f1ff;
+  --app-chat-muted: #b9b6da;
+  --app-chat-speaker: #c3b3ff;
+  --app-chat-placeholder: #a5a2c8;
+  --app-chat-focus: #a995ff;
+  --app-chat-glass: #ffffff0f;
+  --app-chat-line: #ffffff1f;
+  --app-chat-button-line: #ffffff40;
+  --app-chat-note: #ffffff12;
+  --app-chat-note-line: #ffffff1a;
+  --app-chat-disabled: #ffffff22;
+  --app-chat-orb: radial-gradient(circle at 34% 30%, #fff 0, #c9bbff 18%, #58409f 55%, #2b1c66 100%);
+  --app-chat-glow:
+    radial-gradient(60% 55% at 12% 0, #6a4bd0aa, transparent 70%),
+    radial-gradient(45% 45% at 100% 30%, #2f3fa888, transparent 70%),
+    radial-gradient(40% 35% at 70% 108%, #f6c65233, transparent 70%);
+  --app-chat-pattern: radial-gradient(#ffffff24 1px, transparent 1.5px);
+  --app-chat-pattern-mask: linear-gradient(#000, transparent 80%);
+  --app-chat-user: linear-gradient(135deg, #7d5ce0, #58409f);
+  --app-chat-user-shadow: 0 8px 24px #6a4bd055;
+  --app-chat-orb-shadow: 0 0 18px #a995ffaa;
+  --app-chat-compose-shadow: 0 14px 40px #0006;
+  --app-chat-focus-shadow: 0 0 0 3px #a995ff44, 0 14px 50px #6a4bd077;
+  --app-chat-radius-ai: 6px 22px 22px 22px;
+  --app-chat-radius-user: 22px 22px 6px 22px;
+  --app-quiz-muted: #4a4a86;
+  --app-quiz-soft: #8a8aa8;
+  --app-quiz-purple: #5a3fa3;
+  --app-quiz-lavender: #e8e2fb;
+  --app-quiz-yellow: #f6c85a;
+  --app-quiz-line: #c9c3d6;
+  --app-quiz-red: #b3261e;
+  --app-quiz-hover: #2a2d63;
+  --app-quiz-progress-start: #d98a3d;
+  --app-quiz-progress-end: #2f9a72;
+  --app-quiz-spinner: rgba(255, 255, 255, 0.35);
+  --app-quiz-shadow: 5px 5px 0 var(--app-home-navy);
+  --app-quiz-shadow-selected: 3px 3px 0 var(--app-home-navy);
+
+  --app-pretest-bg: #fdf5e4;
+  --app-pretest-alert: #f8e8c4;
+  --app-pretest-ink: #1b1f4b;
+  --app-pretest-muted: #4a4d7a;
+  --app-pretest-yellow: #f5c451;
+  --app-pretest-purple: #5b3fa8;
+  --app-pretest-divider: #c9c5dc;
+  --app-pretest-head: 'Outfit', 'Nunito', system-ui, sans-serif;
+  --app-pretest-border: 2.5px solid var(--app-pretest-ink);
+  --app-pretest-shadow: 6px 6px 0 var(--app-pretest-ink);
+  --app-pretest-shadow-tag: 3px 3px 0 var(--app-pretest-ink);
+  --app-pretest-shadow-tile: 4px 4px 0 var(--app-pretest-ink);
+  --app-pretest-shadow-cta: 4px 4px 0 var(--app-pretest-yellow);
+  --app-pretest-shadow-hover: 5px 5px 0 var(--app-pretest-yellow);
+  --app-pretest-shadow-pressed: 1px 1px 0 var(--app-pretest-yellow);
+  --app-pretest-radius-logo: 10px;
+  --app-pretest-radius-tile: 18px;
+  --app-pretest-radius-demo: 8px;
+  --app-pretest-radius-tab: 0 0 6px 6px;
+
+  --app-home-cream: #fdf6e7;
+  --app-home-navy: #1d1f4a;
+  --app-home-muted: #474a78;
+  --app-home-purple: #58409f;
+  --app-home-lavender: #eeebfd;
+  --app-home-yellow: #f6c652;
+  --app-home-line: #e7dfce;
+  --app-home-hero-copy: #d6d5ee;
+  --app-home-media-line: #cfc6b0;
+  --app-home-radius-logo: 11px;
+  --app-home-radius-card: 22px;
+  --app-home-radius-media: 14px;
+  --app-home-radius-preview: 16px;
+  --app-home-shadow: 5px 5px 0 var(--app-home-navy);
   --app-heading-font: 'Fredoka', 'Nunito', sans-serif;
+  --app-purple: #5b3fa6;
+  --app-purple-on: #ffffff;
   --app-lavender: #e9e2ff;
   --app-mint: #d9f1e8;
   --app-peach: #ffe4da;
@@ -68,5 +182,71 @@
   --ion-card-background: var(--app-surface);
   --ion-toolbar-background: var(--app-bg);
   --ion-tab-bar-background: var(--app-surface);
+  --ion-border-color: var(--app-divider);
+}
+
+.login-theme {
+  --app-login-bg: #fff6e5;
+  --app-login-surface: #ffffff;
+  --app-login-ink: #1d1f4a;
+  --app-login-muted: #454b82;
+  --app-login-line: #1d1f4a;
+  --app-login-soft-line: #ddd3bc;
+  --app-login-purple: #5b3fa3;
+  --app-login-cta: #1d1f4a;
+  --app-login-cta-hover: #2e3170;
+  --app-login-lavender: #e8e2fb;
+  --app-login-mint: #dff1e8;
+  --app-login-danger: #a8200f;
+  --app-login-danger-bg: #fdecea;
+  --app-login-shadow: #1d1f4a;
+  --app-login-display-font: 'Lexend', 'Trebuchet MS', system-ui, sans-serif;
+  --app-login-body-font: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif;
+  --ion-font-family: var(--app-login-body-font);
+}
+
+/* Admin palette mirrors the supplied dashboard reference. Modal overlays share it
+   because Ionic renders them outside the app shell. */
+.app-shell-admin,
+.admin-theme {
+  --app-heading-font: 'Nunito', sans-serif;
+  --app-purple: #5b3fa6;
+  --app-brand: #5b3fa6;
+  --app-brand-pressed: #4b3389;
+  --app-brand-strong: #5b3fa6;
+  --app-brand-soft: #efeafd;
+  --app-button-bg: #5b3fa6;
+  --app-bg: #fcfcfd;
+  --app-canvas: #f7f5fd;
+  --app-text: #14112b;
+  --app-muted: #6b6880;
+  --app-subtle: #6b6880;
+  --app-divider: #e8e6f0;
+  --app-divider-rgb: 232, 230, 240;
+  --app-outline: 1px solid var(--app-divider);
+  --app-shadow-soft: 0 2px 10px rgb(20 16 52 / 0.04);
+  --app-shadow-button: 0 2px 8px rgb(20 16 52 / 0.08);
+  --app-radius-control: 10px;
+  --app-radius-card: 16px;
+  --app-lavender: #efeafd;
+  --app-mint: #e3f6ee;
+  --app-peach: #fdf0d8;
+  --app-admin-green: #0f8a5f;
+  --app-admin-green-soft: #e3f6ee;
+  --app-admin-amber: #a45f05;
+  --app-admin-amber-soft: #fdf0d8;
+  --app-admin-blue: #1d62c9;
+  --app-admin-blue-soft: #e5efff;
+  --ion-background-color: var(--app-bg);
+  --ion-text-color: var(--app-text);
+  --ion-text-color-rgb: 20, 17, 43;
+  --ion-color-primary: var(--app-brand);
+  --ion-color-primary-rgb: 91, 63, 166;
+  --ion-color-primary-shade: var(--app-brand-pressed);
+  --ion-color-primary-tint: #8b6be0;
+  --ion-color-light-contrast-rgb: 20, 17, 43;
+  --ion-color-medium: var(--app-muted);
+  --ion-color-medium-rgb: 107, 104, 128;
+  --ion-toolbar-background: var(--app-surface);
   --ion-border-color: var(--app-divider);
 }

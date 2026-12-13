@@ -2,19 +2,19 @@
   <ion-page>
     <ion-header :translucent="true">
       <ion-toolbar>
-        <ion-title>Sehat Bersama</ion-title>
+        <ion-title>{{ appConfig.name }}</ion-title>
       </ion-toolbar>
     </ion-header>
 
     <ion-content :fullscreen="true">
       <ion-header collapse="condense">
         <ion-toolbar>
-          <ion-title size="large">Sehat Bersama</ion-title>
+          <ion-title size="large">{{ appConfig.name }}</ion-title>
         </ion-toolbar>
       </ion-header>
 
       <div id="container">
-        <strong>Sehat Bersama</strong>
+        <strong>{{ appConfig.name }}</strong>
         <p>
           Fondasi aplikasi penelitian kesehatan.
           <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components"
@@ -28,6 +28,7 @@
 
 <script setup lang="ts">
 import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
+import { appConfig } from '@/config/app';
 </script>
 
 <style scoped>

@@ -7,7 +7,15 @@ import globals from 'globals';
 export default [
   ...defineConfigWithVueTs(
     {
-      ignores: ['dist/**', 'android/**', 'ios/**', 'playwright-report/**', 'test-results/**', 'blob-report/**'],
+      ignores: [
+        'dist/**',
+        'android/**',
+        'ios/**',
+        'playwright-report/**',
+        'test-results/**',
+        'blob-report/**',
+        'src/assets/redesign-ui/dropx-admin-v1.0.0/**',
+      ],
     },
     js.configs.recommended,
     pluginVue.configs['flat/essential'],

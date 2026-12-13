@@ -1,7 +1,9 @@
 import { authService } from './auth';
+import { requireDemoService } from './core/demo';
 import { delay, readDatabase, writeDatabase } from './mock/database';
 import { isMaterial, isSurvey } from './mock/validation';
 
+import { runtimeConfig } from '@/config/runtime';
 import type { Material, ResultRow, Survey, User } from '@/types';
 
 export interface AdminOverview {
@@ -26,12 +28,14 @@ export interface AdminService {
 }
 
 async function authorize(): Promise<void> {
+  if (runtimeConfig.designPreview) return;
   await delay();
   if ((await authService.restoreSession())?.role !== 'admin') throw new Error('Akses hanya untuk admin.');
 }
 
 export const adminService: AdminService = {
   async overview() {
+    requireDemoService();
     const rows = await this.results();
     return {
       respondents: rows.length,
@@ -40,10 +44,12 @@ export const adminService: AdminService = {
     };
   },
   async respondents() {
+    requireDemoService();
     await authorize();
     return readDatabase().users.filter((user) => user.role === 'respondent');
   },
   async results() {
+    requireDemoService();
     await authorize();
     const db = readDatabase();
     return db.users
@@ -66,6 +72,7 @@ export const adminService: AdminService = {
       });
   },
   async content() {
+    requireDemoService();
     await authorize();
     const db = readDatabase();
     return {
@@ -75,6 +82,7 @@ export const adminService: AdminService = {
     };
   },
   async saveMaterial(material) {
+    requireDemoService();
     const snapshot = structuredClone(material);
     await authorize();
     if (!isMaterial(snapshot)) throw new Error('Data materi tidak valid.');
@@ -85,6 +93,7 @@ export const adminService: AdminService = {
     writeDatabase(db);
   },
   async deleteMaterial(id) {
+    requireDemoService();
     await authorize();
     const db = readDatabase();
     if (!db.materials.some((item) => item.id === id)) throw new Error('Materi tidak ditemukan.');
@@ -93,6 +102,7 @@ export const adminService: AdminService = {
     writeDatabase(db);
   },
   async saveSurvey(survey) {
+    requireDemoService();
     const snapshot = structuredClone(survey);
     await authorize();
     if (!isSurvey(snapshot)) throw new Error('Data kuesioner tidak valid.');
@@ -107,6 +117,7 @@ export const adminService: AdminService = {
     writeDatabase(db);
   },
   async deleteSurvey(id) {
+    requireDemoService();
     await authorize();
     const db = readDatabase();
     if (!db.surveys.some((item) => item.id === id)) throw new Error('Kuesioner tidak ditemukan.');

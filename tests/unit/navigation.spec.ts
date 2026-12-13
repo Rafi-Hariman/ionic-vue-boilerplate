@@ -10,9 +10,9 @@ describe('shared navigation configuration', () => {
     expect(isNavigationActive('/app/materials-other', material)).toBe(false);
     expect(isNavigationActive('/app/surveys', material)).toBe(false);
   });
-  it('has five respondent tabs and four admin tabs with distinct icons', () => {
+  it('has five respondent tabs and two admin tabs with distinct icons', () => {
     for (const items of Object.values(navigation)) {
-      const count = items === navigation.respondent ? 5 : 4;
+      const count = items === navigation.respondent ? 5 : 2;
       expect(items).toHaveLength(count);
       expect(new Set(items.map((item) => item.path)).size).toBe(count);
       for (const item of items) {
@@ -21,5 +21,6 @@ describe('shared navigation configuration', () => {
         expect(item.icon).not.toBe(item.outlineIcon);
       }
     }
+    expect(navigation.admin.map((item) => item.label)).toEqual(['Dashboard', 'Hasil']);
   });
 });

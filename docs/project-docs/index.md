@@ -2,9 +2,15 @@
 
 ## 1. Description
 
-Indeks dokumentasi proyek **Sehat Bersama**, boilerplate web penelitian kesehatan berbasis Ionic Vue.
+Indeks dokumentasi proyek **TAMARA**, aplikasi pembelajaran perlindungan anak berbasis Ionic Vue.
 
 ## 2. Important
+
+Untuk revisi aktif, gunakan [Project Context V4](revision/PROJECT_CONTEXT_IONIC_VUE.md), [UI/UX Spec](revision/UI_UX_SPEC_IONIC_VUE.md), dan [backlog revisi](revision/JOBS.md), dengan keputusan pengguna terbaru sebagai otoritas utama. [Laporan batch 01](revision/IMPLEMENTATION-BATCH-01.md) mencatat perubahan kode dan batas validasinya. Logo TAMARA menggunakan [Jejak dari Buku](revision/TAMARA-ICON-DESIGN.md). Ringkasan foundation di bawah mencakup konteks historis yang belum seluruhnya dimigrasi.
+
+[Laporan batch 02](revision/IMPLEMENTATION-BATCH-02.md) mencatat instrumen 20 item, hasil admin/CSV dan kelanjutan alur e-poster dummy pada tahap tersebut. [Laporan batch 03](revision/IMPLEMENTATION-BATCH-03.md) melanjutkannya dengan demo persisten serta integrasi Google Auth, trusted API, Firestore dan Gemini pada source. Default tetap demo; aktivasi cloud dan runtime/visual QA belum dilakukan sesuai instruksi pengguna. [Audit video dan tombol](revision/AUDIT-VIDEO-ACTIONS.md) mencatat dua MP4 lokal serta penempatan submit/konfirmasi di kanan.
+
+[Laporan integrasi terbaru](revision/FIREBASE-INTEGRATION.md) memperbarui status QA batch di atas: 60 unit test dan perjalanan browser demo peserta/admin lulus; aktivasi serta E2E Firebase nyata masih belum terverifikasi. [Panduan backend TAMARA](revision/BACKEND-SETUP.md) menjadi sumber utama environment, schema aktual, kontrak API, role, jadwal, AI, dan cara menjalankan frontend/API bersama. Dokumen backend Supabase dan foundation lama di bawah adalah konteks historis untuk area yang sudah digantikan revisi.
 
 Dokumen Tier 1 ini dibuat dari `README.md`, `JOBS.md`, dokumen di `docs/`, serta inspeksi kode pada 9 Desember 2026. Pernyataan yang ditandai **Inferred from codebase** atau **TBD** belum dikonfirmasi sebagai keputusan produk final.
 
@@ -35,16 +41,16 @@ Memudahkan pembacaan konteks dan penggunaan repository berdasarkan bukti lokal.
 
 ## 6. Non Goals
 
-Tidak menambah fitur, menetapkan backend produksi, atau menggantikan dokumen detail yang sudah ada.
+Indeks tidak menetapkan keputusan produk baru; detail revisi aktif dimiliki dokumen revisi yang ditautkan di atas.
 
 ## 7. Foundation
 
-| Dokumen | Tujuan |
-| --- | --- |
-| [Product Requirements](foundation/prd.md) | Visi, persona, alur, fitur, dan batasan produk |
+| Dokumen                                    | Tujuan                                                        |
+| ------------------------------------------ | ------------------------------------------------------------- |
+| [Product Requirements](foundation/prd.md)  | Visi, persona, alur, fitur, dan batasan produk                |
 | [Architecture](foundation/architecture.md) | Stack, struktur aplikasi, alur data, dan keputusan arsitektur |
-| [Status](foundation/status.md) | Kondisi implementasi, pencapaian, fokus, dan risiko |
-| [Changelog](foundation/changelog.md) | Catatan perubahan yang dapat ditelusuri |
+| [Status](foundation/status.md)             | Kondisi implementasi, pencapaian, fokus, dan risiko           |
+| [Changelog](foundation/changelog.md)       | Catatan perubahan yang dapat ditelusuri                       |
 
 ## 8. Getting Started
 
@@ -66,12 +72,11 @@ Dokumen berikut sudah ada sebelum bootstrap dan dipakai sebagai bahan analisis:
 - [QA report](../qa.md)
 - [Supabase backend plan](../backend-plan.md)
 
-Dokumen tersebut tetap menjadi referensi aktif untuk detail yang belum diringkas di Tier 1 ini. Sinkronisasi lebih lanjut dapat dilakukan melalui workflow Refresh.
+Dokumen tersebut tetap referensi historis atau detail yang belum digantikan. Jangan memakai rencana backend Supabase lama sebagai instruksi aktivasi Firebase TAMARA.
 
 ## 11. Documentation Authority
 
-Tier 1 ini merangkum konteks; tidak mengubah kewenangan spesifikasi yang sudah ada. `JOBS.md` menyatakan dirinya sebagai sumber spesifikasi. Jika ringkasan ini bertentangan dengan `JOBS.md`, instruksi pengguna, atau dokumen pemilik domain, laporkan konflik dan minta klarifikasi sebelum mengubah perilaku. Dokumen `docs/` yang sudah ada tetap menjadi pemilik detail QA, data layer, dan rencana backend sampai migrasi disetujui.
-
+Instruksi pengguna terbaru didahulukan. Bisnis/desain revisi dimiliki Project Context, UI/UX Spec dan JOBS dalam `revision/`; implementasi/config aktual dimiliki laporan batch terbaru dan BACKEND-SETUP. Dokumen foundation/data-layer/backend-plan/QA lama tidak membuktikan runtime revisi baru sudah diverifikasi.
 
 ## 12. Success Metrics
 

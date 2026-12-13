@@ -1,0 +1,133 @@
+/* Participant pages and their Ionic overlays only. Chat keeps its own choreography. */
+@keyframes participant-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--entry-distance, 8px);
+  }
+}
+@keyframes participant-fade {
+  from { opacity: 0; }
+}
+@keyframes participant-fill {
+  from { scale: 0 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.respondent-frame, .login-theme, .auth-frame, .participant-dialog, .participant-recovery,
+      .survey-focus-page, .survey-done-page) {
+    --control-motion: transform 160ms ease, opacity 180ms ease, background-color 180ms ease,
+      border-color 180ms ease, color 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+  }
+
+  /* Content can arrive after navigation, including on cached Ionic pages. */
+  .respondent-frame .v3-page > :is(.respondent-heading, .home-hero, .home-heading, .home-grid,
+      .v3-card, .v3-callout, .pt-enter, .post-card, .materials-content, .eval-grid, .section-stack,
+      .v3-flipbook, .vm-stage, .vm-nav, .v3-timeline, .v3-journey-intro, .v3-journey-progress),
+  .simulation-index .sim-action > :is(.sim-note, .sim-picks, .sim-card, .sim-cancel),
+  .pretest-quiz .pq-fade,
+  .survey-question-page > .section-stack,
+  .survey-done-page > .section-stack,
+  .login-theme :is(.tamara-brand, .welcome-story h1, .login-lead, .welcome-panel, .welcome-footer),
+  .auth-frame .auth-panel,
+  .participant-recovery {
+    animation: participant-in 240ms ease-out;
+  }
+  .login-theme .login-tile {
+    animation-name: participant-in;
+    animation-duration: 260ms;
+    animation-timing-function: ease-out;
+    animation-fill-mode: backwards;
+  }
+
+  /* Suppress nested entrances while Ionic is moving the page itself. */
+  .participant-entering :is(.v3-page > *, .sim-action > *, .pq-fade, .welcome-story > *,
+      .welcome-panel, .welcome-footer, .login-tile,
+      .survey-question-page > *, .survey-done-page > *):not(.sim-room) {
+    animation-duration: 0s;
+    animation-delay: 0s;
+  }
+
+  .respondent-frame .v3-page > :is([role='alert'], [role='status'], .feedback-state, .skeleton-list),
+  .respondent-frame :is(.logout-control, .v3-flipbook, .section-stack, .v3-card) > :is([role='alert'], [role='status']),
+  .respondent-frame :is(.material-video, .vm-player-error, .vm-player-status, .vm-success, .sim-status,
+      .sim-error, .sim-detail-copy h2, .vm-step > span, .pq-pill > span, .pq-save > span:only-child,
+      .pq-save > span + span, .v3-flipbook .v3-kicker span),
+  :is(.login-theme, .participant-dialog, .auth-frame, .survey-focus-page, .survey-done-page)
+      :is([role='alert'], [role='status']) {
+    animation: participant-fade 180ms ease-out;
+  }
+
+  .respondent-frame .v3-page :is(button, .v3-button, .pq-btn, .pq-opt, .eval-button, .materials-item,
+      .sim-button, .sim-pick, .respondent-header a, .home-cta, .home-go, .vm-open, .vm-button, .v3-text-link),
+  .login-theme .welcome-panel .v3-button,
+  :is(.auth-frame, .survey-focus-page, .survey-done-page, .participant-recovery, .participant-dialog)
+      :is(button, ion-button, .option-card, .text-action, input) {
+    transition: var(--control-motion);
+  }
+  .respondent-frame :is(.respondent-back ion-icon, .respondent-avatar, .respondent-brand img,
+      .home-cta span, .home-go span, .vm-open .vm-arrow, .logout-control ion-icon),
+  .login-theme .login-cta-go ion-icon {
+    transition: transform 180ms ease-out;
+  }
+  .respondent-frame :is(.respondent-header a, .logout-control button, .home-cta, .vm-open,
+      .home-go, a.sim-button, .sim-reflection-toggle, .video-trigger):active:not(:disabled),
+  :is(.auth-frame, .participant-dialog, .participant-recovery, .survey-focus-page, .survey-done-page)
+      :is(button, ion-button, .option-card, .text-action):active:not(:disabled, [disabled], .disabled) {
+    transform: scale(0.98);
+  }
+  .respondent-frame .respondent-header .respondent-back:active {
+    transform: translate(2px, 2px);
+  }
+
+  .respondent-frame :is(.pq-dot, .sim-dot, .home-segment i) {
+    transition: background-color 200ms ease, border-color 180ms ease;
+  }
+  .respondent-frame :is(.pq-dot, .sim-dot)::after {
+    transition: opacity 150ms ease, scale 180ms ease-out;
+  }
+  .simulation-index .sim-pick:has(input:not(:checked)) .sim-dot::after {
+    scale: 0.5;
+  }
+  .respondent-frame :is(.vm-check, .v3-check) input {
+    transition: transform 160ms ease;
+  }
+  .respondent-frame :is(.vm-check, .v3-check):active input:enabled {
+    transform: scale(0.9);
+  }
+  .respondent-frame :is(.materials-bar i, .pq-prog i, .home-segment i.done) {
+    transform-origin: left center;
+    animation: participant-fill 320ms ease-out;
+  }
+  .survey-progress progress::-webkit-progress-value {
+    transition: width 280ms ease-out;
+  }
+  .survey-progress progress::-moz-progress-bar {
+    transition: width 280ms ease-out;
+  }
+  .respondent-frame .v3-page .vm-nav .vm-button {
+    transition: var(--control-motion), visibility 180ms;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .respondent-frame .respondent-back:hover ion-icon {
+    transform: translateX(-3px);
+  }
+  .respondent-frame .respondent-account:hover .respondent-avatar,
+  .respondent-frame a.respondent-brand:hover img {
+    transform: translateY(-2px) rotate(-3deg);
+  }
+  .respondent-frame :is(.home-cta, .home-go):hover span,
+  .respondent-frame .logout-control button:enabled:hover ion-icon,
+  .login-theme .welcome-google:enabled:hover .login-cta-go ion-icon {
+    transform: translateX(3px);
+  }
+  .respondent-frame .vm-open:hover .vm-arrow {
+    transform: translate(2px, -2px);
+  }
+  .participant-dialog button:enabled:hover:not(:active),
+  .survey-focus-page .option-card:not(.disabled):hover:not(:active),
+  .auth-frame .back-button:hover:not(:active) {
+    transform: translateY(-1px);
+  }
+}

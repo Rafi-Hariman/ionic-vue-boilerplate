@@ -8,7 +8,7 @@
           <IonIcon :icon="checkmarkCircleOutline" class="success-icon" aria-hidden="true" />
           <span class="status-badge">{{ survey?.type === 'posttest' ? 'Post-test selesai' : 'Pre-test selesai' }}</span>
           <h1>Terima kasih!</h1>
-          <p>Jawaban Anda sudah tersimpan. Terima kasih sudah berpartisipasi dalam penelitian contoh ini.</p>
+          <p>Jawaban Anda sudah tersimpan. Terima kasih sudah berpartisipasi dalam penelitian ini.</p>
           <p v-if="appConfig.showScoreToRespondent" class="survey-score">
             Skor Anda <strong>{{ submission.score }} / 100</strong>
           </p>
@@ -19,13 +19,13 @@
                 : 'Seluruh tahapan penelitian telah selesai.'
             }}
           </p>
-          <PrimaryButton @click="router.replace('/app/home')">Ke Beranda</PrimaryButton>
+          <PrimaryButton @click="router.replace('/app/home', participantTransition)">Ke Beranda</PrimaryButton>
         </section>
         <EmptyState
           v-else
           message="Kuesioner ini belum dikirim."
           button-text="Buka kuesioner"
-          @action="router.replace(`/survey/${encodeURIComponent(surveyId)}`)"
+          @action="router.replace(`/survey/${encodeURIComponent(surveyId)}`, participantTransition)"
         />
         <RouterLink v-if="!submission && !loading" class="text-action" to="/app/surveys"
           >Kembali ke daftar kuesioner</RouterLink
@@ -47,6 +47,7 @@ import { appConfig } from '@/config/app';
 import { surveysService } from '@/services/surveys';
 import { useAuthStore } from '@/stores/auth';
 import type { Submission, Survey } from '@/types';
+import { participantTransition } from '@/utils/participantMotion';
 
 const auth = useAuthStore();
 const route = useRoute();

@@ -7,6 +7,7 @@
 <script setup lang="ts">
 import { IonIcon, useIonRouter } from '@ionic/vue';
 import { chevronBackOutline } from 'ionicons/icons';
+import { participantTransition } from '@/utils/participantMotion';
 
 const props = withDefaults(defineProps<{ fallbackRoute?: string; label?: string }>(), {
   fallbackRoute: '/',
@@ -17,11 +18,11 @@ const router = useIonRouter();
 
 function goBack(): void {
   if (router.canGoBack()) {
-    router.back();
+    router.back(participantTransition);
     return;
   }
 
-  router.replace(props.fallbackRoute);
+  router.replace(props.fallbackRoute, participantTransition);
 }
 </script>
 

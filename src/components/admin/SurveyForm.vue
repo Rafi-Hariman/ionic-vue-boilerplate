@@ -4,15 +4,24 @@
     <fieldset :disabled="busy || removing">
       <label class="admin-field">Judul kuesioner<input v-model="draft.title" required maxlength="200" /></label>
       <div class="admin-field">
-        <label :for="stageId">Tahap</label
-        ><select :id="stageId" v-model="draft.type" :disabled="!!survey">
-          <option value="pretest" :disabled="unavailableTypes.includes('pretest') && survey?.type !== 'pretest'">
-            Pre-test
-          </option>
-          <option value="posttest" :disabled="unavailableTypes.includes('posttest') && survey?.type !== 'posttest'">
-            Post-test
-          </option>
-        </select>
+        <label :id="stageId">Tahap</label>
+        <IonSelect
+          v-model="draft.type"
+          interface="popover"
+          :disabled="!!survey"
+          :aria-labelledby="stageId"
+        >
+          <IonSelectOption
+            value="pretest"
+            :disabled="unavailableTypes.includes('pretest') && survey?.type !== 'pretest'"
+            >Pre-test</IonSelectOption
+          >
+          <IonSelectOption
+            value="posttest"
+            :disabled="unavailableTypes.includes('posttest') && survey?.type !== 'posttest'"
+            >Post-test</IonSelectOption
+          >
+        </IonSelect>
       </div>
       <label class="admin-field"
         >Durasi (menit)<input v-model.number="draft.minutes" required type="number" min="1" step="1"
@@ -69,21 +78,16 @@
       <button class="admin-button" type="button" @click="draft.questions.push(newQuestion())">Tambah soal</button>
     </fieldset>
     <p v-if="validation || error" class="save-error" role="alert">{{ validation || error }}</p>
-    <div class="admin-actions">
+    <div class="admin-actions form-actions">
+      <button class="admin-button" type="button" :disabled="busy || removing" @click="$emit('cancel')">Batal</button>
       <button class="admin-button admin-button-primary" type="submit" :disabled="busy || removing">
-        {{ busy ? 'Menyimpan…' : 'Simpan kuesioner' }}</button><button
-        class="admin-button"
-        type="button"
-        :disabled="busy || removing"
-        @click="$emit('cancel')"
-      >
-        Batal
+        {{ busy ? 'Menyimpan…' : 'Simpan kuesioner' }}
       </button>
     </div>
   </form>
 </template>
 <script setup lang="ts">
-import { alertController } from '@ionic/vue';
+import { alertController, IonSelect, IonSelectOption } from '@ionic/vue';
 import { ref, useId } from 'vue';
 import type { Option, Question, Survey } from '@/types';
 const props = defineProps<{
@@ -124,6 +128,7 @@ async function removeQuestion(id: string): Promise<void> {
   removing.value = true;
   try {
     const alert = await alertController.create({
+      cssClass: 'tamara-confirm-dialog',
       header: 'Hapus soal?',
       message: 'Soal dan opsinya akan dihapus dari form. Perubahan diterapkan setelah kuesioner disimpan.',
       buttons: [

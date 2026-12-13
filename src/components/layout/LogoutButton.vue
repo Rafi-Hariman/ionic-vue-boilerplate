@@ -12,6 +12,7 @@ import { IonIcon, alertController, useIonRouter } from '@ionic/vue';
 import { logOutOutline } from 'ionicons/icons';
 import { ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
+import { participantDialog, participantTransition, reducedMotion } from '@/utils/participantMotion';
 
 const auth = useAuthStore();
 const router = useIonRouter();
@@ -21,10 +22,12 @@ async function logout(): Promise<void> {
   if (busy.value || auth.loading) return;
   busy.value = true;
   error.value = '';
+  const participant = auth.user?.role === 'respondent';
   try {
     const alert = await alertController.create({
+      ...(participant ? participantDialog() : { cssClass: 'tamara-confirm-dialog admin-confirm', animated: !reducedMotion() }),
       header: 'Keluar dari akun?',
-      message: 'Draft kuesioner akan dihapus dari perangkat ini.',
+      message: 'Sesi di perangkat ini akan berakhir. Jawaban dan progres yang tersimpan tetap tersedia saat Anda masuk kembali.',
       buttons: [
         { text: 'Batal', role: 'cancel' },
         { text: 'Keluar', role: 'confirm' },
@@ -33,7 +36,7 @@ async function logout(): Promise<void> {
     await alert.present();
     if ((await alert.onDidDismiss()).role !== 'confirm') return;
     await auth.logout();
-    router.replace('/login');
+    router.replace('/login', participant ? participantTransition : undefined);
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : 'Belum dapat keluar. Coba lagi.';
   } finally {
@@ -46,7 +49,9 @@ button {
   display: flex;
   align-items: center;
   gap: 12px;
-  width: 100%;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline-start: auto;
   min-height: 48px;
   padding: 12px 16px;
   border: 0;

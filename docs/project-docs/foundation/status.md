@@ -45,7 +45,7 @@ Mencatat kondisi codebase, hasil validasi, fokus berikutnya, dan risiko tingkat 
 
 ## 7. Current State
 
-**Brownfield, frontend demo aktif.** Implementasi utama tersedia untuk auth mock, routing/guard role, shell responsif, materi, progres, kuesioner dengan draft, admin, dan ekspor CSV. Backend, autentikasi nyata, dan deployment belum diterapkan. Branch design/client-bold-v3 kini memiliki frontend V3 dengan gaya client, lima tab, login dummy, dan admin. Batas dan hasil verifikasi dicatat di development/v3-client-style-validation.md.
+**Brownfield, frontend demo aktif.** Implementasi utama tersedia untuk auth mock, routing/guard role, shell responsif, materi, progres, kuesioner dengan draft, admin, dan ekspor XLSX pada admin V3. Backend, autentikasi nyata, dan deployment belum diterapkan. Branch design/client-bold-v3 kini memiliki frontend V3 dengan gaya client, lima tab, login dummy, dan admin. Batas dan hasil verifikasi dicatat di development/v3-client-style-validation.md.
 
 ## 8. Recent Accomplishments
 

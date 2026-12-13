@@ -2,7 +2,7 @@
   <IonPage
     ><IonContent ref="content"
       ><main class="session-page admin-page">
-        <PageHeader title="Konten" subtitle="Kelola materi dan soal contoh yang digunakan dalam penelitian." />
+        <PageHeader title="Konten" subtitle="Kelola materi dan soal yang digunakan dalam penelitian." />
         <SkeletonList v-if="loading" />
         <ErrorState v-else-if="error" :message="error" @retry="load" />
         <template v-else-if="data">
@@ -141,7 +141,7 @@
               </article>
             </section>
             <p class="example-note">
-              Konten contoh untuk demonstrasi penelitian, bukan saran medis. Menghapus materi juga menghapus progres
+              Materi ini bukan saran medis. Menghapus materi juga menghapus progres
               materi tersebut.
             </p>
           </template>
@@ -205,6 +205,7 @@ function openSurvey(item: Survey | null): void {
 }
 async function confirmDiscard(): Promise<boolean> {
   const alert = await alertController.create({
+    cssClass: 'tamara-confirm-dialog',
     header: 'Tutup form?',
     message: 'Perubahan pada form ini belum disimpan.',
     buttons: [
@@ -260,6 +261,7 @@ async function deleteItem(kind: 'material' | 'survey', item: Material | Survey):
   notice.value = '';
   try {
     const alert = await alertController.create({
+      cssClass: 'tamara-confirm-dialog',
       header: kind === 'material' ? 'Hapus materi?' : 'Hapus kuesioner?',
       message:
         kind === 'material'

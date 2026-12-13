@@ -28,8 +28,7 @@ body {
 
 button,
 input,
-textarea,
-select {
+textarea {
   font: inherit;
 }
 
@@ -37,14 +36,13 @@ button,
 a,
 input,
 textarea,
-select,
 [tabindex]:not([tabindex='-1']) {
   -webkit-tap-highlight-color: transparent;
 }
 
 :focus-visible {
-  outline: 2px solid var(--app-brand-strong);
-  outline-offset: 3px;
+  outline: 1px solid var(--app-brand-strong);
+  outline-offset: 1px;
 }
 
 a {
@@ -69,6 +67,171 @@ ion-button {
   font-size: 17px;
   font-weight: 400;
   text-transform: none;
+}
+
+/* Submit/confirmation actions stay at the right edge, including wrapped rows. */
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+.form-actions > * {
+  max-width: 100%;
+}
+.action-end {
+  display: flex;
+  width: fit-content;
+  margin-inline-start: auto;
+  justify-self: end;
+}
+
+ion-modal.tamara-modal,
+ion-alert.tamara-confirm-dialog {
+  --width: calc(100% - 40px);
+  --min-width: 0;
+  --max-width: 400px;
+  --background: var(--app-pretest-bg);
+}
+ion-modal.tamara-modal::part(content),
+ion-alert.tamara-confirm-dialog .alert-wrapper {
+  box-sizing: border-box;
+  border: var(--app-pretest-border);
+  border-radius: var(--app-home-radius-card);
+  box-shadow: var(--app-home-shadow);
+}
+ion-alert.tamara-confirm-dialog .alert-head {
+  padding: 20px 20px 8px;
+  text-align: start;
+}
+ion-modal.tamara-modal .tamara-modal-title,
+ion-alert.tamara-confirm-dialog .alert-title {
+  margin: 0;
+  color: var(--app-pretest-ink);
+  font: 700 1.5rem/1.2 var(--app-pretest-head);
+}
+ion-alert.tamara-confirm-dialog .alert-message {
+  padding: 0 20px;
+  text-align: start;
+  font: 400 1rem/1.5 Nunito, system-ui, sans-serif;
+  color: var(--app-pretest-muted);
+}
+ion-alert.tamara-confirm-dialog .alert-button-group {
+  flex-flow: row wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 20px;
+}
+ion-modal.tamara-modal .tamara-dialog-action,
+ion-alert.tamara-confirm-dialog .alert-button-group .alert-button {
+  flex: 0 1 auto;
+  box-sizing: border-box;
+  width: auto;
+  min-width: 80px;
+  max-width: 100%;
+  height: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 14px;
+  border: 2px solid var(--app-pretest-ink);
+  border-radius: var(--app-radius-control);
+  background: var(--app-pretest-bg);
+  color: var(--app-pretest-ink);
+  font: 700 1rem/1.25 var(--app-pretest-head);
+  cursor: pointer;
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-transform: none;
+  white-space: normal;
+}
+ion-modal.tamara-modal .tamara-dialog-action[type='submit'],
+ion-alert.tamara-confirm-dialog .alert-button-group .alert-button-role-confirm {
+  background: var(--app-pretest-purple);
+  color: var(--app-surface);
+  box-shadow: var(--app-pretest-shadow-tag);
+}
+ion-alert.tamara-confirm-dialog .alert-button-inner {
+  min-height: 0;
+  height: auto;
+  justify-content: center;
+  overflow-wrap: anywhere;
+}
+ion-modal.tamara-modal :is(.tamara-dialog-action, input):focus-visible,
+ion-alert.tamara-confirm-dialog .alert-button:focus-visible {
+  outline: 3px solid var(--app-pretest-ink);
+  outline-offset: 4px;
+}
+
+ion-modal.tamara-modal {
+  --height: auto;
+  --max-height: calc(100% - 40px);
+  --min-height: 0;
+  --border-radius: var(--app-home-radius-card);
+  --app-heading-font: var(--app-pretest-head);
+  --app-text: var(--app-pretest-ink);
+  --app-muted: var(--app-pretest-muted);
+  color: var(--app-text);
+  font: 400 1rem/1.5 Nunito, system-ui, sans-serif;
+}
+ion-modal.tamara-modal ion-content {
+  --background: var(--app-pretest-bg);
+}
+.tamara-modal .tamara-modal-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding: 20px;
+  overflow-wrap: anywhere;
+}
+.tamara-modal-body p {
+  margin: 0;
+  color: var(--app-muted);
+}
+.tamara-modal-title + p {
+  margin-top: 8px;
+}
+.tamara-modal .v3-field input {
+  border: 2px solid var(--app-pretest-ink);
+}
+ion-modal.tamara-modal .tamara-dialog-action:disabled {
+  cursor: default;
+  opacity: 0.55;
+  box-shadow: none;
+}
+ion-modal.tamara-modal-participant {
+  --max-width: 760px;
+  --height: min(800px, calc(100% - 40px));
+}
+.tamara-modal-header,
+.tamara-participant-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.tamara-modal-header {
+  flex-shrink: 0;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--app-pretest-divider);
+}
+ion-modal.tamara-modal .tamara-modal-header .tamara-dialog-action {
+  margin-inline-start: auto;
+}
+.tamara-modal .tamara-modal-body h2 {
+  margin: 0 0 6px;
+  font: 700 1.25rem/1.25 var(--app-pretest-head);
+}
+.tamara-modal .v3-card {
+  padding: 16px;
+  border: 1px solid var(--app-pretest-divider);
+}
+.tamara-modal .v3-stack {
+  gap: 12px;
 }
 
 ion-skeleton-text {

@@ -1,0 +1,13 @@
+.env*
+!.env.example
+*-firebase-adminsdk-*.json
+*-service-account.json
+service-account*.json
+codex-session-*.md
+admin-design.html
+src/assets/redesign-ui/dropx-admin-v1.0.0/
+tests
+test-results
+playwright-report
+.git
+.firebase

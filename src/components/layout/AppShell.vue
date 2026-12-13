@@ -3,10 +3,13 @@
     <IonSplitPane :content-id="contentId" when="lg">
       <SideMenu :role="role" :content-id="contentId" />
       <div :id="contentId" class="shell-content">
-        <IonTabs :key="tabsEntry">
-          <IonRouterOutlet />
-          <BottomTabs :role="role" />
-        </IonTabs>
+        <AdminTopbar v-if="role === 'admin'" />
+        <div class="shell-tabs">
+          <IonTabs :key="tabsEntry">
+            <IonRouterOutlet />
+            <BottomTabs :role="role" />
+          </IonTabs>
+        </div>
       </div>
     </IonSplitPane>
   </IonPage>
@@ -16,6 +19,7 @@ import { IonPage, IonRouterOutlet, IonSplitPane, IonTabs } from '@ionic/vue';
 import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import BottomTabs from './BottomTabs.vue';
+import AdminTopbar from './AdminTopbar.vue';
 import SideMenu from './SideMenu.vue';
 import type { Role } from '@/types';
 const props = defineProps<{ role: Role }>();
@@ -43,6 +47,20 @@ watch(
   flex: 1;
   min-width: 0;
   height: 100%;
+}
+.app-shell-admin .shell-content {
+  display: flex;
+  flex-direction: column;
+}
+.app-shell .shell-tabs {
+  position: relative;
+  height: 100%;
+  min-width: 0;
+}
+.app-shell-admin .shell-tabs {
+  height: auto;
+  flex: 1;
+  min-height: 0;
 }
 .app-shell .session-page {
   max-width: 720px;

@@ -1,9 +1,12 @@
 <template>
   <IonMenu class="side-menu" :content-id="contentId" :menu-id="`${role}-menu`" :swipe-gesture="false" type="reveal">
     <IonContent>
-      <aside class="side-content" aria-label="Sidebar">
+      <aside class="side-content" :class="{ 'side-content--admin': role === 'admin' }" aria-label="Sidebar">
         <header>
-          <p class="brand">{{ appConfig.name }}</p>
+          <p class="brand tamara-brand">
+            <img :src="appConfig.icon" alt="" width="44" height="44" />
+            <span>{{ appConfig.name }}</span>
+          </p>
           <p>{{ role === 'admin' ? 'Administrasi' : 'Ruang responden' }}</p>
         </header>
         <nav aria-label="Navigasi utama" class="menu-main">
@@ -75,7 +78,7 @@ const profile = computed(() => navigation[props.role].find((item) => item.id ===
   --width: 264px;
   --min-width: 264px;
   --max-width: 264px;
-  --border: 2px solid var(--app-text);
+  --border: var(--app-outline);
 }
 ion-content {
   --background: var(--app-surface);
@@ -86,6 +89,23 @@ ion-content {
   min-height: 100%;
   background: var(--app-surface);
   padding: max(28px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+}
+.side-content--admin {
+  padding-inline: 18px;
+}
+.side-content--admin header {
+  padding: 0 14px 28px;
+}
+.side-content--admin header .brand {
+  gap: 10px;
+  font-size: 18px;
+  letter-spacing: 0.1em;
+}
+.side-content--admin header .brand img {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  object-fit: cover;
 }
 header {
   padding: 0 16px 20px;
@@ -104,6 +124,9 @@ header .brand {
 nav {
   display: grid;
   gap: 4px;
+}
+.side-content--admin nav {
+  gap: 6px;
 }
 a {
   display: flex;
@@ -133,6 +156,21 @@ ion-icon {
   gap: 4px;
   margin-top: auto;
   padding-top: 32px;
+}
+.menu-bottom :deep(.logout-control button) {
+  margin-inline-start: 0;
+}
+.side-content--admin .menu-bottom :deep(.logout-control button) {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: var(--app-muted);
+  background: var(--app-surface);
+}
+.side-content--admin .menu-bottom :deep(.logout-control button:hover) {
+  color: var(--app-brand);
+  background: var(--app-canvas);
 }
 @media (max-width: 991px) {
   .side-menu {

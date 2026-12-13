@@ -17,5 +17,6 @@
     }
   },
   "include": ["src/**/*.ts", "src/**/*.d.ts", "src/**/*.tsx", "src/**/*.vue"],
+  "exclude": ["src/assets/redesign-ui/dropx-admin-v1.0.0"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

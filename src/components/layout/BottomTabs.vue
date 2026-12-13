@@ -25,7 +25,7 @@ const route = useRoute();
 <style scoped>
 .bottom-tabs {
   --background: var(--app-surface);
-  --border: 2px solid var(--app-text);
+  --border: var(--app-outline);
   height: calc(64px + var(--ion-safe-area-bottom, 0px));
   padding-bottom: var(--ion-safe-area-bottom, 0px);
   border-radius: 0;

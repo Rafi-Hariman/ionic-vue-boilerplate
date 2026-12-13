@@ -62,7 +62,7 @@
   font-size: 14px;
 }
 .admin-field input,
-.admin-field select,
+.admin-field ion-select,
 .admin-field textarea {
   width: 100%;
   min-width: 0;
@@ -79,8 +79,34 @@
   min-height: 130px;
 }
 .admin-field input:disabled,
-.admin-field select:disabled {
+.admin-field ion-select:disabled {
   opacity: 0.65;
+}
+.admin-field ion-select {
+  min-height: 56px;
+  padding: 0 18px;
+  border: 1px solid var(--app-divider);
+  border-radius: var(--app-radius-card);
+  background: var(--app-surface);
+  color: var(--app-text);
+  --highlight-color-focused: var(--app-brand-strong);
+  --highlight-height: 1px;
+}
+.admin-field ion-select::part(container) {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+}
+.admin-field ion-select::part(text) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.admin-field ion-select::part(icon) {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  margin-inline-end: 0;
 }
 .admin-table {
   display: none;
@@ -193,5 +219,64 @@
 @media (min-width: 992px) {
   .admin-page {
     max-width: 1200px;
+  }
+}
+
+/* Admin navigation, data views and teleported Ionic dialogs. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes admin-reveal {
+    from { opacity: 0; translate: 0 7px; }
+  }
+  @keyframes admin-fill { from { transform: scaleX(0); } }
+  @keyframes admin-refresh { to { rotate: 1turn; } }
+  @keyframes admin-busy { to { opacity: .55; } }
+  .app-shell-admin :is(.admin-breadcrumb span, .v3-admin-page-heading, .tamara-admin-intro,
+      .tamara-admin-stat-grid:not(.admin-skeleton) > *, .tamara-admin-chart-grid:not(.admin-skeleton) > *,
+      .tamara-admin-results-content:not(.admin-skeleton) > *, .tamara-admin-results-table tbody tr,
+      .v3-admin > .v3-card, .admin-skeleton),
+  :is(.app-shell-admin, .tamara-modal-participant) [role='alert'] {
+    animation: admin-reveal 240ms cubic-bezier(.2,0,0,1) backwards;
+  }
+  .app-shell-admin .tamara-admin-stat-grid:not(.admin-skeleton) > :nth-child(2) { animation-delay: 30ms; }
+  .app-shell-admin .tamara-admin-stat-grid:not(.admin-skeleton) > :nth-child(3) { animation-delay: 60ms; }
+  .app-shell-admin .tamara-admin-stat-grid:not(.admin-skeleton) > :nth-child(4) { animation-delay: 90ms; }
+  .app-shell-admin .tamara-admin-progress-track span {
+    transform-origin: left;
+    animation: admin-fill 440ms 70ms ease-out backwards;
+    transition: width 320ms ease-out;
+  }
+  .app-shell-admin .admin-spin { animation: admin-refresh .9s linear infinite; }
+  .app-shell-admin .admin-download, .tamara-modal-participant button[aria-busy='true'] {
+    animation: admin-busy .65s ease-in-out infinite alternate;
+  }
+  :is(.app-shell-admin, .tamara-modal-participant, .admin-confirm)
+    :is(a, button, input, summary, ion-select, .tab-icon, .tamara-admin-search, .tamara-admin-status-filter,
+        .tamara-admin-results-table td, .tamara-admin-status-row, .tamara-admin-stat-icon, .v3-admin-table-status) {
+    transition: translate 180ms ease-out, scale 160ms ease, background-color 180ms ease,
+      border-color 180ms ease, color 180ms ease, opacity 180ms ease, box-shadow 180ms ease;
+  }
+  :is(.app-shell-admin, .tamara-modal-participant, .admin-confirm)
+    :is(a, button:enabled, summary, ion-tab-button, ion-select):active { scale: .975; }
+  .app-shell-admin .tab-icon.active { translate: 0 -2px; }
+  .app-shell-admin .tamara-admin-results-table-scroll { scroll-behavior: smooth; }
+  @media (hover: hover) and (pointer: fine) {
+    :is(.app-shell-admin, .tamara-modal-participant, .admin-confirm) button:enabled:hover { translate: 0 -1px; }
+    .app-shell-admin .side-content--admin nav a:hover { translate: 3px 0; }
+    .app-shell-admin .tamara-admin-stat:hover .tamara-admin-stat-icon { scale: 1.08; }
+    .app-shell-admin .tamara-admin-results-table tbody tr:hover td,
+    .app-shell-admin .tamara-admin-status-row:hover { background-color: var(--app-brand-soft); }
+  }
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    .tamara-modal-participant details::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition: block-size 250ms ease, opacity 180ms ease, content-visibility 250ms allow-discrete;
+    }
+    .tamara-modal-participant details[open]::details-content { block-size: auto; opacity: 1; }
+  }
+  @supports not ((interpolate-size: allow-keywords) and selector(details::details-content)) {
+    .tamara-modal-participant details[open] > :not(summary) { animation: admin-reveal 200ms ease-out; }
   }
 }

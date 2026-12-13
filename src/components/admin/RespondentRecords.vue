@@ -13,20 +13,20 @@
           :icon="searchOutline"
         />
         <div class="admin-field">
-          <label :for="statusId">Status responden</label
-          ><select :id="statusId" v-model="status">
-            <option value="all">Semua status</option>
-            <option value="new">Belum pre-test</option>
-            <option value="pre">Selesai pre-test</option>
-            <option value="post">Selesai post-test</option>
-          </select>
+          <label :id="statusId">Status responden</label>
+          <IonSelect v-model="status" interface="popover" :aria-labelledby="statusId">
+            <IonSelectOption value="all">Semua status</IonSelectOption>
+            <IonSelectOption value="new">Belum pre-test</IonSelectOption>
+            <IonSelectOption value="pre">Selesai pre-test</IonSelectOption>
+            <IonSelectOption value="post">Selesai post-test</IonSelectOption>
+          </IonSelect>
         </div>
       </div>
       <div class="section-heading">
         <p class="muted-copy" role="status">{{ filtered.length }} dari {{ data?.length ?? 0 }} responden</p>
         <button
           v-if="results"
-          class="admin-button admin-button-primary"
+          class="admin-button admin-button-primary action-end"
           type="button"
           :disabled="!filtered.length || exporting"
           @click="exportCsv"
@@ -119,6 +119,7 @@
 </template>
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue';
+import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { searchOutline } from 'ionicons/icons';
 import PillInput from '@/components/auth/PillInput.vue';
 import SkeletonList from '@/components/app/SkeletonList.vue';

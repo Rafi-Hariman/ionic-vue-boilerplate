@@ -1,14 +1,11 @@
 <template>
-  <IonPage
-    ><IonContent
-      ><main class="session-page respondent-page">
-        <PageHeader title="Detail materi" back fallback-route="/app/materials" />
+  <PageFrame title="Detail materi">
         <SkeletonList v-if="loading" />
         <ErrorState v-else-if="error" :message="error" @retry="load" />
         <article v-else-if="material" class="section-stack">
           <span class="status-badge">{{ material.category }} · {{ material.minutes }} menit</span>
           <h2 class="material-title">{{ material.title }}</h2>
-          <p class="example-note">Contoh untuk demonstrasi penelitian, bukan saran medis.</p>
+          <p class="example-note">Materi ini bukan saran medis.</p>
           <img v-if="material.imageUrl" class="material-image" :src="material.imageUrl" alt="Ilustrasi materi" />
           <template v-if="videoUrl">
             <iframe
@@ -33,18 +30,15 @@
           <PrimaryButton :loading="saving" :disabled="completed" @click="complete">{{
             completed ? 'Materi selesai' : saving ? 'Menyimpan…' : 'Tandai selesai'
           }}</PrimaryButton>
-          <RouterLink class="text-action" to="/app/materials">Kembali ke daftar materi</RouterLink>
         </article>
-      </main></IonContent
-    ></IonPage
-  >
+  </PageFrame>
 </template>
 <script setup lang="ts">
-import { IonContent, IonIcon, IonPage, onIonViewWillEnter, onIonViewDidLeave } from '@ionic/vue';
+import { IonIcon, onIonViewWillEnter, onIonViewDidLeave } from '@ionic/vue';
 import { playCircleOutline } from 'ionicons/icons';
 import { computed, ref } from 'vue';
-import { RouterLink, useRoute } from 'vue-router';
-import PageHeader from '@/components/app/PageHeader.vue';
+import { useRoute } from 'vue-router';
+import PageFrame from '@/components/v3/PageFrame.vue';
 import SkeletonList from '@/components/app/SkeletonList.vue';
 import ErrorState from '@/components/app/ErrorState.vue';
 import PrimaryButton from '@/components/auth/PrimaryButton.vue';

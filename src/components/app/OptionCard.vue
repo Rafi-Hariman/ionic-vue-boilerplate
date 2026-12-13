@@ -31,8 +31,8 @@ const model = defineModel<string>({ default: '' });
   box-shadow: var(--app-focus-ring);
 }
 .option-card:focus-within {
-  outline: 2px solid var(--app-brand-strong);
-  outline-offset: 3px;
+  outline: 1px solid var(--app-brand-strong);
+  outline-offset: 1px;
 }
 input {
   width: 20px;

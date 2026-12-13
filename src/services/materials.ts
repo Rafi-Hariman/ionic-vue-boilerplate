@@ -1,3 +1,4 @@
+import { requireDemoService } from './core/demo';
 import { delay, hasPretest, readDatabase, requireRespondent, writeDatabase } from './mock/database';
 
 import type { Material, MaterialProgress } from '@/types';
@@ -11,10 +12,12 @@ export interface MaterialsService {
 
 export const materialsService: MaterialsService = {
   async list() {
+    requireDemoService();
     await delay();
     return readDatabase().materials;
   },
   async get(userId, materialId) {
+    requireDemoService();
     await delay();
     const db = readDatabase();
     requireRespondent(db, userId);
@@ -24,12 +27,14 @@ export const materialsService: MaterialsService = {
     return material;
   },
   async progress(userId) {
+    requireDemoService();
     await delay();
     const db = readDatabase();
     requireRespondent(db, userId);
     return db.progress.filter((item) => item.userId === userId);
   },
   async complete(userId, materialId) {
+    requireDemoService();
     await delay();
     const db = readDatabase();
     requireRespondent(db, userId);

@@ -1,8 +1,10 @@
 import { storageService } from '../storage';
 
+
 import { demoMaterials, demoSurveys, demoUsers } from './seed';
 import { isCredential, isMaterial, isProgress, isSubmission, isSurvey, isUser } from './validation';
 
+import { runtimeConfig } from '@/config/runtime';
 import type { Material, MaterialProgress, Submission, Survey, User } from '@/types';
 
 export interface MockDatabase {
@@ -73,12 +75,21 @@ export function writeDatabase(db: MockDatabase): void {
 }
 
 export function requireRespondent(db: MockDatabase, userId: string): User {
+  if (runtimeConfig.designPreview && userId === 'design-respondent')
+    return {
+      id: userId,
+      name: 'Peserta Preview',
+      email: 'respondent@example.test',
+      role: 'respondent',
+      consentAt: null,
+    };
   const user = db.users.find((item) => item.id === userId && item.role === 'respondent');
   if (!user) throw new Error('Responden tidak ditemukan.');
   return user;
 }
 
 export function hasPretest(db: MockDatabase, userId: string): boolean {
+  if (runtimeConfig.designPreview) return true;
   return db.surveys
     .filter((survey) => survey.type === 'pretest')
     .some((survey) =>
@@ -87,6 +98,7 @@ export function hasPretest(db: MockDatabase, userId: string): boolean {
 }
 
 export function canOpenSurvey(db: MockDatabase, userId: string, survey: Survey): boolean {
+  if (runtimeConfig.designPreview) return true;
   return (
     survey.type === 'pretest' ||
     (hasPretest(db, userId) &&

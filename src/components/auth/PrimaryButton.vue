@@ -1,7 +1,6 @@
 <template>
   <IonButton
     class="primary-button"
-    expand="block"
     :type="type"
     :disabled="disabled || loading"
     :aria-busy="loading"
@@ -44,9 +43,14 @@ defineEmits<{ click: [event: MouseEvent] }>();
   --padding-end: 24px;
   --padding-start: 24px;
   --padding-top: 0;
-  width: 100%;
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  justify-self: end;
+  align-self: end;
   min-height: var(--app-field-height);
   margin: 0;
+  margin-inline-start: auto;
   font-size: 17px;
   font-weight: 400;
   letter-spacing: 0;

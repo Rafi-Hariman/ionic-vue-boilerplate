@@ -3,12 +3,12 @@
   "private": true,
   "version": "0.0.1",
   "engines": {
-    "node": ">=24.15.0"
+    "node": "24.x"
   },
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc && vite build",
+    "build": "vue-tsc && npm run typecheck:server && vite build",
     "preview": "vite preview",
     "lint": "npm run eslint && npm run typecheck:e2e && npm run prettier -- --check",
     "lint:fix": "npm run eslint -- --fix && npm run prettier -- --write",
@@ -18,12 +18,19 @@
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "typecheck:server": "tsc -p tsconfig.server.json",
+    "check:firebase": "node --env-file=.env.local scripts/check-firebase.mjs",
+    "check:cloud": "node --env-file=.env.local scripts/check-cloud-workflow.mjs --confirm",
+    "postinstall": "node scripts/patch-jwks-rsa.mjs"
   },
   "dependencies": {
     "@fontsource/pt-sans": "5.3.0",
     "@ionic/vue": "^9.0.0",
     "@ionic/vue-router": "^9.0.0",
+    "exceljs": "^4.4.0",
+    "firebase": "^13.5.0",
+    "firebase-admin": "^14.6.0",
     "ionicons": "^8.1.0",
     "pinia": "^4.1.0",
     "vue": "^3.5.0",

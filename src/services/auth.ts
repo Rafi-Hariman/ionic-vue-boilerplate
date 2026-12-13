@@ -1,13 +1,17 @@
+import { profileService } from './auth/profile';
+import { initializeFirebaseSession, googleSignIn, firebaseAuth, firebaseSignOut, authError } from './firebase';
 import { delay, readDatabase, writeDatabase } from './mock/database';
 import { demoUsers } from './mock/seed';
 import { storageService } from './storage';
 
+import { runtimeConfig } from '@/config/runtime';
 import type { LoginInput, RegisterInput, User } from '@/types';
 import { isValidEmail, validateRegistration } from '@/utils/validation';
 
 export interface AuthService {
   login(input: LoginInput): Promise<User>;
   loginPresentation(email: string): Promise<User>;
+  loginGoogle(redirect?: boolean): Promise<User | null>;
   register(input: RegisterInput): Promise<User>;
   restoreSession(): Promise<User | null>;
   logout(): Promise<void>;
@@ -21,9 +25,19 @@ async function digest(password: string, userId: string): Promise<string> {
 }
 
 export const authService: AuthService = {
+  async loginGoogle(redirect = false) {
+    try {
+      await googleSignIn(redirect);
+      if (redirect) return null;
+      return await profileService.sync();
+    } catch (cause) {
+      throw new Error(authError(cause), { cause });
+    }
+  },
   async loginPresentation(email) {
+    if (runtimeConfig.cloud) throw new Error('Gunakan tombol Login Google.');
     const normalized = email.trim().toLowerCase();
-    if (!isValidEmail(normalized)) throw new Error('Enter a valid email address.');
+    if (!isValidEmail(normalized)) throw new Error('Masukkan alamat email yang valid.');
     const db = readDatabase();
     let user = db.users.find((entry) => entry.email === normalized);
     if (!user) {
@@ -44,6 +58,7 @@ export const authService: AuthService = {
     return structuredClone(user);
   },
   async login(input) {
+    if (runtimeConfig.cloud) throw new Error('Gunakan tombol Login Google.');
     await delay();
     const db = readDatabase();
     const user = db.users.find((item) => item.email === input.email.trim().toLowerCase());
@@ -60,6 +75,7 @@ export const authService: AuthService = {
     return structuredClone(user);
   },
   async register(input) {
+    if (runtimeConfig.cloud) throw new Error('Akun dibuat melalui Login Google.');
     await delay();
     if (Object.keys(validateRegistration(input)).length) throw new Error('Check your registration details.');
     const id = crypto.randomUUID();
@@ -74,6 +90,14 @@ export const authService: AuthService = {
     return structuredClone(user);
   },
   async restoreSession() {
+    if (runtimeConfig.cloud) {
+      try {
+        await initializeFirebaseSession();
+        return firebaseAuth().currentUser ? await profileService.sync() : null;
+      } catch (cause) {
+        throw new Error(authError(cause), { cause });
+      }
+    }
     await delay();
     const stored = storageService.read('session', 'session') ?? storageService.read('session', 'local');
     if (stored === null) return null;
@@ -89,6 +113,10 @@ export const authService: AuthService = {
     return structuredClone(user);
   },
   async logout() {
+    if (runtimeConfig.cloud) {
+      await firebaseSignOut();
+      return;
+    }
     const failures: unknown[] = [];
     for (const scope of ['local', 'session'] as const) {
       for (const operation of [
@@ -105,6 +133,7 @@ export const authService: AuthService = {
     if (failures.length) throw new Error('Sesi atau draft belum dapat dihapus. Coba lagi.');
   },
   async requestPasswordReset(email) {
+    if (runtimeConfig.cloud) return 'TAMARA memakai akun Google. Kelola pemulihan akun melalui Google.';
     await delay();
     if (!isValidEmail(email)) throw new Error('Enter a valid email address.');
     return 'If an account exists for this email, you will receive reset instructions. Demo only: no email is sent.';

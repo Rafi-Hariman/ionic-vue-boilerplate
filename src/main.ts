@@ -27,6 +27,7 @@ import './theme/variables.css';
 import './theme/global.css';
 import './theme/admin.css';
 import './theme/client.css';
+import './theme/participant-motion.css';
 
 const pinia = createPinia();
 installGuards(router, pinia);

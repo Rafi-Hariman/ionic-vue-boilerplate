@@ -1,3 +1,4 @@
+import { requireDemoService } from './core/demo';
 import { canOpenSurvey, delay, readDatabase, requireRespondent, writeDatabase } from './mock/database';
 import { storageService } from './storage';
 
@@ -43,6 +44,7 @@ function validateDraft(raw: unknown, survey: Survey): SurveyDraft {
 
 export const surveysService: SurveysService = {
   async list(userId) {
+    requireDemoService();
     await delay();
     const db = readDatabase();
     requireRespondent(db, userId);
@@ -59,6 +61,7 @@ export const surveysService: SurveysService = {
     });
   },
   async get(userId, surveyId) {
+    requireDemoService();
     await delay();
     const db = readDatabase();
     requireRespondent(db, userId);
@@ -68,12 +71,14 @@ export const surveysService: SurveysService = {
     return survey;
   },
   async submissions(userId) {
+    requireDemoService();
     await delay();
     const db = readDatabase();
     requireRespondent(db, userId);
     return db.submissions.filter((item) => item.userId === userId);
   },
   async submit(userId, surveyId, answers) {
+    requireDemoService();
     // Snapshot caller-owned answers before the asynchronous boundary.
     const snapshot = { ...answers };
     await delay();
@@ -105,6 +110,7 @@ export const surveysService: SurveysService = {
     return structuredClone(submission);
   },
   async loadDraft(userId, surveyId) {
+    requireDemoService();
     const survey = await this.get(userId, surveyId);
     const db = readDatabase();
     if (db.submissions.some((item) => item.userId === userId && item.surveyId === surveyId)) {
@@ -115,6 +121,7 @@ export const surveysService: SurveysService = {
     return raw === null ? null : validateDraft(raw, survey);
   },
   async saveDraft(userId, surveyId, draft) {
+    requireDemoService();
     const snapshot = structuredClone(draft);
     const survey = await this.get(userId, surveyId);
     if (readDatabase().submissions.some((item) => item.userId === userId && item.surveyId === surveyId))

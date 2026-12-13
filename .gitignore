@@ -36,3 +36,20 @@ npm-debug.log*
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Local environment and cloud credentials
+.env
+.env.*
+!.env.example
+.vercel/
+*-service-account.json
+service-account*.json
+
+*-firebase-adminsdk-*.json
+.firebase/
+
+# Local admin dashboard design reference
+/src/assets/redesign-ui/dropx-admin-v1.0.0/
+
+# Local Codex session histories
+codex-session-*.md

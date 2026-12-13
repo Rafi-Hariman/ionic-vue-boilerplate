@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modul interaktif — Penjaga Senyum</title>
+<link rel="stylesheet" href="../fonts/fredoka.css">
+<link rel="stylesheet" href="../fonts/nunito.css">
+<link rel="stylesheet" href="./book.css">
+<script src="./book.js" defer></script>
+<script src="./bridge.js" defer></script>
+</head>
+<body data-v="modul">
+<main class="desk">
+                <div class="book" id="book">
+                    <div class="rings" id="rings" aria-hidden="true"></div>
+                </div>
+                <nav class="ctl" aria-label="Navigasi halaman"><button class="btn alt"
+                        id="prev">Sebelumnya</button><button class="btn alt" data-go="1">Daftar isi</button><span
+                        id="pi" aria-live="polite"></span><button class="btn" id="next">Berikutnya</button></nav>
+                <p class="hint">Geser halaman atau pakai tombol panah. Jelajahi lima misi dan aktivitas di dalam buku.</p>
+            </main>
+<div id="toast" class="toast" role="status"></div>
+</body>
+</html>

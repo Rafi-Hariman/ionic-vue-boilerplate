@@ -1,150 +1,264 @@
-/** Frontend presentation data only. No API, research instrument, or AI provider. */
-export type MediaKind = 'module' | 'video' | 'poster';
-export interface LearningState {
-  pre: number | null;
-  post: number | null;
-  media: Record<MediaKind, boolean>;
-  ai: 'pending' | 'skipped' | 'completed';
-  schedule: string;
-  drafts: Record<string, Record<number, number>>;
-  chat: { role: 'user' | 'assistant'; text: string }[];
+import { assessmentInstrument, previousInstrumentVersion } from '../../shared/assessments';
+import { flipbookPageCount } from '../../shared/content';
+import {
+  applyLearningAction,
+  freshLearning,
+  newPractice,
+  allMediaDone,
+  readyForSchedule,
+  type LearningAction,
+  type LearningEnvelope,
+  type LearningState,
+  type Participant,
+} from '../../shared/learning';
+
+import { participantService } from './admin/participants';
+import { cloudAssessmentService } from './assessments/cloud';
+import { cloudLearningService } from './learning/cloud';
+import { cloudSimulationService } from './simulation/cloud';
+import { storageService } from './storage';
+
+import { runtimeConfig } from '@/config/runtime';
+
+export type { MediaKind, LearningState, Participant } from '../../shared/learning';
+export { simulationScenarios, newPractice } from '../../shared/learning';
+export { learningContent } from './learning-content';
+const key = 'tamara:participants:v3';
+let designState = freshLearning();
+let designPath = '';
+export function prepareDesignPreview(path: string): void {
+  if (!runtimeConfig.designPreview || path === designPath) return;
+  designPath = path;
+  designState = {
+    ...freshLearning(),
+    pre: path === '/app/pretest' ? null : 80,
+    media: { module: true, video: true, poster: true },
+    schedule: '2020-01-01T00:00:00+07:00',
+    ai: path === '/app/simulation' ? 'pending' : 'skipped',
+    post: path === '/app/results' ? 90 : null,
+  };
+  const media = path.split('/').pop();
+  if (path.startsWith('/app/materials/') && (media === 'module' || media === 'video' || media === 'poster'))
+    designState.media[media] = false;
 }
-export interface Participant {
-  id: string;
-  name: string;
-  email: string;
-  learning: LearningState;
-}
-const fresh = (): LearningState => ({
-  pre: null,
-  post: null,
-  media: { module: false, video: false, poster: false },
-  ai: 'pending',
-  schedule: '',
-  drafts: { pretest: {}, posttest: {} },
-  chat: [],
-});
-const sessions = new Map<string, LearningState>();
-const participants: Participant[] = [
+const fixtures: Participant[] = [
   {
     id: 'sample-rina',
     name: 'Rina Pratiwi',
     email: 'rina@example.test',
-    learning: { ...fresh(), pre: 67, media: { module: true, video: true, poster: true }, ai: 'skipped' },
+    learning: { ...freshLearning(), pre: 67, media: { module: true, video: true, poster: true }, ai: 'skipped' },
   },
   {
     id: 'sample-dewi',
     name: 'Dewi Lestari',
     email: 'dewi@example.test',
-    learning: { ...fresh(), pre: 67, post: 100, media: { module: true, video: true, poster: true }, ai: 'completed' },
+    learning: {
+      ...freshLearning(),
+      pre: 67,
+      post: 100,
+      media: { module: true, video: true, poster: true },
+      ai: 'completed',
+    },
   },
-  { id: 'sample-siti', name: 'Siti Rahma', email: 'siti@example.test', learning: { ...fresh(), pre: 33 } },
+  { id: 'sample-siti', name: 'Siti Rahma', email: 'siti@example.test', learning: { ...freshLearning(), pre: 33 } },
 ];
-export const learningContent = {
-  media: [
-    {
-      id: 'module' as const,
-      title: 'Modul interaktif',
-      detail: 'Baca bertahap, sesuai ritme Anda.',
-      tag: '4 unit belajar',
-      icon: 'book',
-      color: 'lavender',
-    },
-    {
-      id: 'video' as const,
-      title: 'Video',
-      detail: 'Pelajari melalui penjelasan visual.',
-      tag: 'Tonton & pahami',
-      icon: 'video',
-      color: 'mint',
-    },
-    {
-      id: 'poster' as const,
-      title: 'E-poster',
-      detail: 'Temukan kembali poin penting.',
-      tag: 'Ringkasan visual',
-      icon: 'poster',
-      color: 'peach',
-    },
-  ],
-  units: [
-    {
-      title: 'Mengenal perlindungan anak',
-      subtitle: 'Mulai dari pemahaman yang sama',
-      body: 'Pembelajaran ini berfokus pada perlindungan anak di lingkungan PAUD. Setiap unit memberi ruang untuk membaca, memahami, dan kembali ke bagian yang ingin dipelajari lagi.',
-      points: [
-        'Kenali tujuan rangkaian pembelajaran.',
-        'Baca materi secara bertahap.',
-        'Catat hal yang ingin didiskusikan dengan pendamping.',
-      ],
-    },
-    {
-      title: 'Lingkungan belajar yang aman',
-      subtitle: 'Ruang untuk tumbuh dan didengar',
-      body: 'Bagian ini disiapkan untuk materi tentang lingkungan belajar yang mendukung perlindungan anak. Isi lengkap mengikuti sumber materi yang divalidasi ahli.',
-      points: ['Lingkungan belajar', 'Komunikasi yang mendukung', 'Pencegahan dan otonomi tubuh'],
-    },
-    {
-      title: 'Peran guru dan komunikasi',
-      subtitle: 'Hadir dengan perhatian',
-      body: 'Bagian ini disiapkan untuk pembelajaran tentang peran guru dan komunikasi. Substansi pembelajaran akan mengikuti dokumen materi yang disetujui.',
-      points: ['Peran pendidik', 'Memberi ruang untuk didengar', 'Merespons dengan tenang'],
-    },
-    {
-      title: 'Dukungan dan tindak lanjut',
-      subtitle: 'Menghubungkan pemahaman',
-      body: 'Anda sudah mencapai unit terakhir. Tinjau kembali daftar isi sebelum mengonfirmasi bahwa modul selesai dibaca.',
-      points: ['Tinjau kembali pemahaman', 'Catat pertanyaan Anda', 'Lanjutkan ke video dan e-poster'],
-    },
-  ],
-  questions: [
-    {
-      title: 'Apa tujuan rangkaian pembelajaran ini?',
-      options: [
-        'Meningkatkan pemahaman tentang perlindungan anak',
-        'Menentukan diagnosis',
-        'Menggantikan pendampingan profesional',
-        'Menilai prestasi anak',
-      ],
-      correct: 0,
-    },
-    {
-      title: 'Data apa yang digunakan saat mengikuti simulasi?',
-      options: ['Identitas anak', 'Skenario fiktif yang tersedia', 'Alamat sekolah', 'Kasus nyata'],
-      correct: 1,
-    },
-    {
-      title: 'Bagaimana materi dapat digunakan setelah rangkaian selesai?',
-      options: ['Tidak bisa dibuka', 'Hanya oleh admin', 'Dapat dipelajari kembali', 'Harus membuat akun baru'],
-      correct: 2,
-    },
-  ],
+type DemoParticipant = Participant & {
+  practices?: Pick<LearningState, 'practiceId' | 'scenario' | 'chat' | 'simulationFeedback' | 'lastTurnId'>[];
 };
-export const learningService = {
-  load(user: { id: string; name: string; email: string }): LearningState {
-    if (!sessions.has(user.id)) {
-      const sample = participants.find((p) => p.id.startsWith('sample-') && p.email === user.email);
-      const learning = sample ? structuredClone(sample.learning) : fresh();
-      sessions.set(user.id, learning);
-      participants.push({ ...user, learning });
+function readDemo(): DemoParticipant[] {
+  const stored = storageService.read(key);
+  if (stored === null) return structuredClone(fixtures);
+  if (
+    !Array.isArray(stored) ||
+    !stored.every(
+      (entry: unknown) =>
+        entry &&
+        typeof entry === 'object' &&
+        'id' in entry &&
+        typeof entry.id === 'string' &&
+        'learning' in entry &&
+        !!entry.learning &&
+        typeof entry.learning === 'object',
+    )
+  )
+    throw new Error('Data di perangkat ini tidak valid. Hubungi admin.');
+  const people = stored as DemoParticipant[];
+  for (const { learning } of people) {
+    if (learning.draftInstrumentVersion !== previousInstrumentVersion) continue;
+    learning.draftInstrumentVersion = assessmentInstrument.version;
+    for (const type of ['pretest', 'posttest'] as const) {
+      if (learning.submissions[type]) continue;
+      learning.drafts[type] = Object.fromEntries(
+        Object.entries(learning.drafts[type] ?? {}).filter(([i]) => Number(i) < assessmentInstrument.knowledgeCount),
+      );
     }
-    return structuredClone(sessions.get(user.id)!);
+  }
+  return people;
+}
+function writeDemo(people: Participant[]): void {
+  storageService.write(key, people);
+}
+function envelope(learning: LearningState): LearningEnvelope {
+  return {
+    learning: structuredClone(learning),
+    serverNow: new Date().toISOString(),
+    aiAvailable: true,
+    scheduleEditsAllowed: false,
+  };
+}
+function updateDemo(id: string, action: (state: LearningState) => LearningState): LearningEnvelope {
+  const people = readDemo();
+  const person = people.find((p) => p.id === id);
+  if (!person) throw new Error('Sesi pembelajaran belum tersedia. Muat ulang halaman.');
+  person.learning = action(person.learning);
+  writeDemo(people);
+  return envelope({ ...person.learning, ...person.practices?.at(-1) });
+}
+export const learningService = {
+  async load(user: { id: string; name: string; email: string }): Promise<LearningEnvelope> {
+    if (runtimeConfig.designPreview) return envelope(designState);
+    if (runtimeConfig.cloud) return cloudLearningService.load();
+    const people = readDemo();
+    let person = people.find((p) => p.id === user.id);
+    if (!person) {
+      const sample = people.find((p) => p.id.startsWith('sample-') && p.email === user.email);
+      person = { ...user, learning: sample ? structuredClone(sample.learning) : freshLearning() };
+      if (sample) people.splice(people.indexOf(sample), 1);
+      people.push(person);
+      writeDemo(people);
+    }
+    return envelope({ ...person.learning, ...person.practices?.at(-1) });
   },
-  save(userId: string, state: LearningState): void {
-    const copy = structuredClone(state);
-    sessions.set(userId, copy);
-    const participant = participants.find((p) => p.id === userId);
-    if (participant) participant.learning = copy;
+  async mutate(id: string, action: LearningAction): Promise<LearningEnvelope> {
+    if (runtimeConfig.designPreview) {
+      designState = applyLearningAction(designState, action, Date.now(), flipbookPageCount);
+      return envelope(designState);
+    }
+    if (runtimeConfig.cloud) {
+      switch (action.action) {
+        case 'answer':
+          return cloudAssessmentService.saveAnswer(
+            action.type,
+            action.index,
+            action.answer,
+            action.instrumentVersion,
+            undefined,
+            action.revision,
+          );
+        case 'startAssessment':
+          return cloudAssessmentService.start(action.type, action.instrumentVersion);
+        case 'submit':
+          return cloudAssessmentService.submit(action.type, action.instrumentVersion, undefined, action.revision);
+        case 'complete':
+          return cloudLearningService.complete(action.kind, action.progress);
+        case 'flipbook':
+          return cloudLearningService.recordFlipbook(action.progress);
+        case 'simulationSkip':
+          return cloudSimulationService.skip();
+        case 'simulationComplete':
+          return cloudSimulationService.complete();
+      }
+    }
+    return updateDemo(id, (state) => applyLearningAction(state, action, Date.now(), flipbookPageCount));
   },
-  list(): Participant[] {
-    return structuredClone(participants);
+  async sendTurn(
+    id: string,
+    scenario: number,
+    message: string,
+    requestId: string,
+    turn: number,
+    practiceId?: string,
+  ): Promise<LearningEnvelope> {
+    if (runtimeConfig.cloud)
+      return cloudSimulationService.sendTurn({
+        scenario,
+        message,
+        requestId,
+        turn,
+        ...(practiceId ? { practiceId } : {}),
+      });
+    const update = (state: LearningState): LearningState => {
+      if (state.lastTurnId === requestId) return state;
+      if (!allMediaDone(state) || state.ai !== (practiceId ? 'completed' : 'pending') || state.chat.length >= 6)
+        throw new Error('Simulasi belum tersedia atau sudah selesai.');
+      if (state.scenario !== null && state.scenario !== scenario) throw new Error('Skenario sudah dipilih.');
+      if (
+        !Number.isInteger(scenario) ||
+        scenario < 0 ||
+        scenario > 1 ||
+        !message.trim() ||
+        message.length > 500 ||
+        state.chat.length / 2 !== turn
+      )
+        throw new Error('Balasan tidak valid. Muat ulang percakapan.');
+      const reply = [
+        'Terima kasih sudah mendengarkan, Bu Guru.',
+        'Saya ingin bercerita pelan-pelan.',
+        'Tinjau apakah balasan memberi ruang untuk didengar dan menggunakan bahasa yang tenang. Ini respons contoh, bukan penilaian AI.',
+      ][turn]!;
+      return {
+        ...state,
+        scenario,
+        lastTurnId: requestId,
+        simulationFeedback: turn === 2 ? { summary: reply, strengths: [], improvements: [] } : null,
+        chat: [...state.chat, { role: 'user', text: message.trim() }, { role: 'assistant', text: reply }],
+      };
+    };
+    if (runtimeConfig.designPreview) {
+      designState = update(
+        practiceId && designState.practiceId !== practiceId ? newPractice(designState, practiceId) : designState,
+      );
+      return envelope(designState);
+    }
+    if (practiceId) {
+      const people = readDemo();
+      const person = people.find((entry) => entry.id === id);
+      if (!person) throw new Error('Sesi pembelajaran belum tersedia. Muat ulang halaman.');
+      const practices = (person.practices ??= []);
+      const latest = practices.at(-1);
+      const continuing = latest?.practiceId === practiceId;
+      if (!continuing && practices.some((item) => item.practiceId === practiceId))
+        throw new Error('Sesi latihan sudah berubah. Muat ulang simulasi.');
+      const state = update(continuing ? { ...person.learning, ...latest } : newPractice(person.learning, practiceId));
+      const practice = {
+        practiceId,
+        scenario: state.scenario,
+        chat: state.chat,
+        simulationFeedback: state.simulationFeedback,
+        lastTurnId: state.lastTurnId,
+      };
+      if (continuing) practices[practices.length - 1] = practice;
+      else practices.push(practice);
+      writeDemo(people);
+      return envelope(state);
+    }
+    return updateDemo(id, update);
   },
-  schedule(id: string, value: string): void {
-    const person = participants.find((p) => p.id === id);
-    if (!person || !Object.values(person.learning.media).every(Boolean) || person.learning.ai === 'pending')
-      throw new Error('Materi dan pilihan simulasi belum selesai.');
-    if (!Number.isFinite(Date.parse(value))) throw new Error('Tanggal dan waktu belum valid.');
+  async list(): Promise<{ people: Participant[]; scheduleEditsAllowed: boolean; serverNow: string }> {
+    if (runtimeConfig.designPreview)
+      return { people: structuredClone(fixtures), scheduleEditsAllowed: true, serverNow: new Date().toISOString() };
+    if (!runtimeConfig.cloud)
+      return { people: readDemo(), scheduleEditsAllowed: false, serverNow: new Date().toISOString() };
+    return participantService.listAll();
+  },
+  async schedule(id: string, value: string, expectedSchedule: string): Promise<Participant> {
+    if (runtimeConfig.designPreview) {
+      const person = fixtures.find((entry) => entry.id === id);
+      if (!person) throw new Error('Peserta preview tidak ditemukan.');
+      person.learning.schedule = value;
+      return structuredClone(person);
+    }
+    if (runtimeConfig.cloud) return participantService.setSchedule({ uid: id, value, expectedSchedule });
+    const people = readDemo();
+    const person = people.find((p) => p.id === id);
+    if (!person || !readyForSchedule(person.learning) || person.learning.post !== null)
+      throw new Error('Peserta belum siap atau posttest sudah selesai.');
+    if ((person.learning.assessmentRevisions?.posttest ?? 0) > 0)
+      throw new Error('Post-test sudah dimulai. Jadwal tidak dapat diubah.');
+    if (person.learning.schedule !== expectedSchedule) throw new Error('Jadwal berubah. Muat ulang data.');
+    if (!Number.isFinite(Date.parse(value))) throw new Error('Tanggal dan waktu tidak valid.');
     person.learning.schedule = value;
-    if (sessions.has(id)) sessions.set(id, structuredClone(person.learning));
+    writeDemo(people);
+    return structuredClone(person);
   },
 };
