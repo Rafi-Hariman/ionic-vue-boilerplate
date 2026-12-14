@@ -61,7 +61,6 @@ export async function mutateLearning(context: AuthContext, input: LearningAction
     writeLearning(tx, doc, learning, input);
     return {
       ...learning,
-      assessmentVersions: doc.learning.assessmentVersions,
       assessmentRevisions:
         input.action === 'answer' || input.action === 'submit' || input.action === 'startAssessment'
           ? {

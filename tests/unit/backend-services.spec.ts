@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import handler from '../../api/tamara';
 import { authenticate, type AuthContext } from '../../server/auth/context';
 import { canonicalParticipant } from '../../server/repositories/participants';
-import { setSchedule } from '../../server/services/admin';
+import { setSchedule, setPosttestMode } from '../../server/services/admin';
 import { executeCommand } from '../../server/services/commands';
 import { getLearning, mutateLearning } from '../../server/services/learning';
 import { assessmentInstrument } from '../../shared/assessments';
@@ -102,13 +102,12 @@ function store(state: LearningState) {
     posttestCompletedAt: state.post === null ? null : Timestamp.now(),
     moduleCompletedAt: state.media.module ? Timestamp.now() : null,
     videoCompletedAt: state.media.video ? Timestamp.now() : null,
-    posterCompletedAt: state.media.poster ? Timestamp.now() : null,
     simulationDecision: state.ai === 'pending' ? 'not_decided' : state.ai,
   });
   mocks.documents.delete('simulationAttempts/respondent/attempts/current');
 }
 function ready() {
-  return { ...freshLearning(), pre: 80, media: { module: true, video: true, poster: true }, ai: 'skipped' as const };
+  return { ...freshLearning(), pre: 80, media: { module: true, video: true }, ai: 'skipped' as const };
 }
 beforeEach(() => {
   vi.clearAllMocks();
@@ -191,12 +190,13 @@ describe('backend auth and business rules', () => {
       const original = structuredClone(persisted().submissions[type]);
       await call('assessments/submissions', 'POST', submission);
       expect(persisted().submissions[type]).toEqual(original);
+      expect(original?.attitudeScore).toBe(34);
       expect(original?.timestampSource).toBe('server');
       if (type === 'posttest') break;
       const progress = { page: 17, total: 17, visited: [1, 17], missions: ['mission-1'] };
       await call('learning/flipbook', 'PUT', { progress: { ...progress, missions: [] } });
       await call('learning/media', 'PUT', { kind: 'module', confirmed: true, progress: { ...progress, missions: [] } });
-      for (const kind of ['video', 'poster']) await call('learning/media', 'PUT', { kind, confirmed: true });
+      await call('learning/media', 'PUT', { kind: 'video', confirmed: true });
       if (decision === 'completed') {
         for (let turn = 0; turn < 3; turn++) {
           mocks.reply.mockResolvedValue({ disposition: turn === 2 ? 'reflect' : 'continue', text: 'Balasan latihan.' });
@@ -213,10 +213,6 @@ describe('backend auth and business rules', () => {
         action: decision === 'skipped' ? 'simulationSkip' : 'simulationComplete',
       });
       expect(persisted().ai).toBe(decision);
-      mocks.verify.mockResolvedValue(admin.token);
-      await call('admin/schedule', 'PUT', { uid: token.uid, value: '2026-01-18T09:00:00+07:00', expectedSchedule: '' });
-      clock = Date.parse('2026-01-18T02:01:00Z');
-      mocks.verify.mockResolvedValue(token);
       await call('assessments/start', 'POST', { type: 'posttest', instrumentVersion: assessmentInstrument.version });
     }
     const loaded = await call('learning', 'GET');
@@ -231,7 +227,9 @@ describe('backend auth and business rules', () => {
           submissions: { pretest: null, posttest: null },
           drafts: { pretest: {}, posttest: {} },
           results: {
+            pretest: { attitudeScore: 34 },
             posttest: {
+              attitudeScore: 34,
               correct: 3,
               total: 10,
               review: expect.arrayContaining([
@@ -248,7 +246,7 @@ describe('backend auth and business rules', () => {
     });
     expect(stored.submissions.pretest).not.toBeNull();
     expect(stored.submissions.posttest).not.toBeNull();
-    expect(stored.media).toEqual({ module: true, video: true, poster: true });
+    expect(stored.media).toEqual({ module: true, video: true });
     expect(stored.chat).toHaveLength(decision === 'completed' ? 6 : 0);
     mocks.verify.mockResolvedValue({ ...token, uid: 'another-participant' });
     const other = await handler.fetch(
@@ -320,7 +318,30 @@ describe('backend auth and business rules', () => {
     await expect(authenticate(request('https://tamara-preview.vercel.app'))).resolves.toMatchObject({ admin: false });
     await expect(authenticate(request('https://untrusted.vercel.app'))).rejects.toMatchObject({ status: 403 });
   });
+  it('checks admin access and the mode revision, and keeps started posttests open', async () => {
+    store(ready());
+    const input = { immediate: false, revision: 0 };
+    await expect(setPosttestMode(respondent, input)).rejects.toMatchObject({ status: 403 });
+    const start = { action: 'startAssessment', type: 'posttest', instrumentVersion: assessmentInstrument.version } as const;
+    await mutateLearning(respondent, start);
+    await expect(setPosttestMode(admin, input)).resolves.toEqual({ immediate: false, revision: 1 });
+    await expect(setPosttestMode(admin, input)).rejects.toMatchObject({ status: 409 });
+    await expect(mutateLearning(respondent, start)).resolves.toMatchObject({ learning: { posttestStarted: true } });
+  });
+  it('opens research posttests exactly seven days after the first simulation decision', async () => {
+    store({ ...ready(), ai: 'pending' });
+    await setPosttestMode(admin, { immediate: false, revision: 0 });
+    const now = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(now);
+    await mutateLearning(respondent, { action: 'simulationSkip' });
+    const start = { action: 'startAssessment', type: 'posttest', instrumentVersion: assessmentInstrument.version } as const;
+    clock.mockReturnValue(now + 7 * 86400000 - 1);
+    await expect(mutateLearning(respondent, start)).rejects.toMatchObject({ status: 409 });
+    clock.mockReturnValue(now + 7 * 86400000);
+    await expect(mutateLearning(respondent, start)).resolves.toMatchObject({ learning: { posttestStarted: true } });
+  });
   it('rejects a past schedule without persisting it', async () => {
+    mocks.documents.set('settings/posttest', { immediate: false, revision: 1 });
     store(ready());
     await expect(
       setSchedule(admin, { uid: token.uid, value: '2020-01-18T09:00:00+07:00', expectedSchedule: '' }),
@@ -377,7 +398,7 @@ describe('backend auth and business rules', () => {
     await expect(getLearning(admin)).rejects.toMatchObject({ status: 403 });
   });
   it('hides scores until posttest and enforces locked posttest and immutable final answers', async () => {
-    const state = ready();
+    const state = { ...ready(), ai: 'pending' as const };
     store(state);
     const result = await getLearning(respondent);
     expect(result.learning).toMatchObject({
@@ -405,6 +426,7 @@ describe('backend auth and business rules', () => {
     expect(mocks.writes).not.toHaveBeenCalled();
   });
   it('allows audited schedule changes while enforcing concurrency and current admin access', async () => {
+    mocks.documents.set('settings/posttest', { immediate: false, revision: 1 });
     store(ready());
     const input = { uid: token.uid, value: '2027-01-18T09:00:00+07:00', expectedSchedule: '' };
     await expect(setSchedule(respondent, input)).rejects.toMatchObject({ status: 403 });
@@ -439,6 +461,7 @@ describe('backend auth and business rules', () => {
     expect(mocks.writes).not.toHaveBeenCalled();
   });
   it('does not change a published schedule after the post-test has started', async () => {
+    mocks.documents.set('settings/posttest', { immediate: false, revision: 1 });
     store(ready());
     const first = { uid: token.uid, value: '2027-01-18T09:00:00+07:00', expectedSchedule: '' };
     await setSchedule(admin, first);
@@ -466,7 +489,7 @@ describe('backend auth and business rules', () => {
     const progress = mocks.documents.get('progress/respondent')!;
     progress.simulationCompletedAt = Timestamp.now();
     progress.posttestAvailableAt = Timestamp.now();
-    const initial = persisted();
+    const initial = (await getLearning(respondent)).learning;
     let now = Date.now();
     const clock = vi.spyOn(Date, 'now').mockImplementation(() => now);
     try {

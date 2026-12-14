@@ -20,6 +20,8 @@ export const routes = {
   'simulation/turns': { method: 'POST', actions: ['simulationSend'] },
   'simulation/decision': { method: 'PUT', actions: ['simulationSkip', 'simulationComplete'] },
   'admin/participants': { method: 'GET', actions: ['adminList'] },
+  'admin/settings': { method: 'GET', actions: ['adminSettings'] },
+  'admin/posttest-mode': { method: 'PUT', actions: ['posttestMode'] },
   'admin/schedule': { method: 'PUT', actions: ['schedule'] },
 } as const satisfies Record<string, Route>;
 export function resolveRoute(resource: string, method: string): Route {
@@ -57,7 +59,7 @@ export function parseLearningAction(body: Record<string, unknown>): LearningActi
       if (!progress) throw new HttpError(400, 'Progres buku tidak valid.');
       return { action, progress };
     }
-    if ((body.kind !== 'module' && body.kind !== 'video' && body.kind !== 'poster') || body.confirmed !== true)
+    if ((body.kind !== 'module' && body.kind !== 'video') || body.confirmed !== true)
       throw new HttpError(400, 'Konfirmasi media tidak valid.');
     if (body.kind === 'module' && !progress) throw new HttpError(400, 'Progres buku tidak valid.');
     return { action, kind: body.kind, confirmed: true, ...(progress ? { progress } : {}) };

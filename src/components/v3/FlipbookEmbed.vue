@@ -17,7 +17,7 @@
       ref="frame"
       class="v3-flipbook-frame"
       :src="flipbookUrl"
-      title="Buku interaktif Penjaga Senyum: lima misi perlindungan anak"
+      title="Buku interaktif TAMARA: lima misi perlindungan anak"
       sandbox="allow-scripts"
       @load="connect"
       @error="connectionError = 'Buku belum dapat dimuat. Silakan coba lagi.'"
@@ -42,7 +42,7 @@ const emit = defineEmits<{
   progress: [value: FlipbookProgress | null];
   'request-complete': [];
 }>();
-const flipbookUrl = `${import.meta.env.BASE_URL}flipbook/index.html?parentOrigin=${encodeURIComponent(window.location.origin)}`;
+const flipbookUrl = `${import.meta.env.BASE_URL}flipbook/index.html?v=d1589eb756c5&parentOrigin=${encodeURIComponent(window.location.origin)}`;
 const frame = ref<HTMLIFrameElement>();
 const host = ref<HTMLElement>();
 const connected = ref(false);

@@ -46,7 +46,7 @@ export function installGuards(router: Router, pinia: Pinia): void {
       runtimeConfig.cloud &&
       (to.path.startsWith('/survey/') ||
         (to.path.startsWith('/app/materials/') &&
-          !['module', 'video', 'poster'].includes(String(to.path.split('/').pop()))))
+          !['module', 'video'].includes(String(to.path.split('/').pop()))))
     )
       return auth.user ? homeForRole(auth.user.role) : '/login';
     if (runtimeConfig.cloud && to.path === '/forgot-password') return '/login';

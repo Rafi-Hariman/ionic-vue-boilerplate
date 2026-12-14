@@ -70,11 +70,11 @@ const routes: RouteRecordRaw[] = [
         meta: { title: 'Posttest' },
       },
       { path: 'simulation', component: () => import('../views/v3/SimulationPage.vue'), meta: { title: 'Simulasi AI' } },
-      ...(['module', 'video', 'poster'] as const).map((kind): RouteRecordRaw => ({
+      ...(['module', 'video'] as const).map((kind): RouteRecordRaw => ({
         path: `materials/${kind}`,
         component: () => import('../views/v3/MediaPage.vue'),
         props: { kind },
-        meta: { title: kind === 'module' ? 'Modul interaktif' : kind === 'video' ? 'Video' : 'E-poster' },
+        meta: { title: kind === 'module' ? 'Modul interaktif' : 'Video' },
       })),
       {
         path: 'materials/:id',

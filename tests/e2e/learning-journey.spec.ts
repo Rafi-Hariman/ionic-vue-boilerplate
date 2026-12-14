@@ -18,18 +18,17 @@ async function logout(page: Page) {
 async function assessment(page: Page, type: 'pretest' | 'posttest') {
   await page.goto('/app/' + type);
   await page.getByRole('button', { name: 'Mulai ' + type, exact: true }).click();
-  for (let index = 0; index < 10; index++) {
+  for (let index = 0; index < 20; index++) {
     await page.getByRole('radio').first().check();
-    if (index < 9)
+    if (index < 19)
       await page.getByRole('button', { name: 'Berikutnya', exact: true }).click();
   }
   await page.getByRole('button', { name: 'Kirim jawaban', exact: true }).click();
   await page.locator('ion-alert').getByRole('button', { name: 'Kirim jawaban', exact: true }).click();
-  await expect(
-    page.getByRole('heading', { name: type === 'pretest' ? 'Pretest selesai' : 'Posttest selesai' }),
-  ).toBeVisible();
+  if (type === 'posttest') await expect(page).toHaveURL(/\/app\/results$/);
+  else await expect(page.getByRole('heading', { name: 'Pretest selesai' })).toBeVisible();
 }
-test('participant journey, admin schedule, results and export through current UI (demo)', async ({ page }) => {
+test('participant journey, immediate posttest, results and export through current UI (demo)', async ({ page }) => {
   test.setTimeout(120000);
   page.setDefaultTimeout(15000);
   const email = 'journey@example.test';
@@ -59,32 +58,11 @@ test('participant journey, admin schedule, results and export through current UI
   await page.getByRole('button', { name: 'Konfirmasi selesai', exact: true }).click();
   await page.locator('ion-alert').getByRole('button', { name: 'Konfirmasi selesai', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Sudah selesai', exact: true })).toBeDisabled();
-  await page.goto('/app/materials/poster');
-  await page.getByRole('checkbox').check();
-  await page.getByRole('button', { name: 'Konfirmasi tinjauan dummy', exact: true }).click();
-  await page.locator('ion-alert').getByRole('button', { name: 'Konfirmasi dummy', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Dummy sudah ditinjau', exact: true })).toBeDisabled();
   await page.goto('/app/simulation');
   await page.getByRole('button', { name: 'Lewati simulasi', exact: true }).click();
   await page.locator('ion-alert').getByRole('button', { name: 'Lewati', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Pilihan Anda sudah dicatat.' })).toBeVisible();
-  await page.goto('/app/posttest');
-  await expect(page.getByRole('heading', { name: 'Jadwal belum ditentukan' })).toBeVisible();
-  await logout(page);
-  await login(page, 'admin@gmail.com');
-  await page.goto('/admin/overview');
-  await page.getByRole('searchbox', { name: /Cari peserta/ }).fill(email);
-  await page.getByRole('button', { name: /^Atur jadwal posttest untuk / }).click();
-  await page.getByLabel('Tanggal dan waktu WIB', { exact: true }).fill('2026-01-18T09:00');
-  await page.getByRole('button', { name: 'Simpan jadwal', exact: true }).click();
-  await page.locator('ion-alert').getByRole('button', { name: 'Terbitkan', exact: true }).click();
-  await expect(page.getByText('Jadwal posttest tersimpan.', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Tutup', exact: true }).click();
-  await expect(page.locator('ion-modal.show-modal')).toHaveCount(0);
-  await logout(page);
-  await login(page, email);
   await assessment(page, 'posttest');
-  await page.goto('/app/results');
   await expect(page.locator('.score-ring strong')).toHaveText(['30', '30']);
   await expect(page.locator('.score-review article')).toHaveCount(7);
   await page.goto('/app/account');

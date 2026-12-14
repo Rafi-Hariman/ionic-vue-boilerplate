@@ -40,9 +40,11 @@ for (const role of ['respondent', 'admin'] as const) {
     await page.reload();
     await expect(page.getByRole('heading', { name: items[3]!.label, exact: true })).toBeVisible();
     // Keep the same mounted shell while crossing the split-pane breakpoint.
+    // Admin keeps the bottom bar until 1200px; respondent switches at 992px.
+    const wideNav = role === 'admin' ? 1200 : 992;
     for (const width of [360, 768, 991, 992, 1280, 390]) {
       await page.setViewportSize({ width, height: 844 });
-      if (width >= 992) {
+      if (width >= wideNav) {
         await expect(menu).toBeVisible();
         await expect(tabs).toBeHidden();
         await expect(menu).toHaveCSS('width', '264px');

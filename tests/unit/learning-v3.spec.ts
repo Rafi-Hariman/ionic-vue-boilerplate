@@ -59,12 +59,15 @@ describe('presentation learning sessions', () => {
       confirmed: true,
       progress: { page: 17, total: 17, visited: [1, 17], missions: [] },
     });
-    for (const kind of ['video', 'poster'] as const)
-      await learningService.mutate(user.id, { action: 'complete', kind, confirmed: true });
+    await learningService.mutate(user.id, { action: 'complete', kind: 'video', confirmed: true });
     await expect(learningService.schedule(user.id, schedule, '')).rejects.toThrow();
     await learningService.mutate(user.id, { action: 'simulationSkip' });
-    await learningService.schedule(user.id, schedule, '');
-    expect((await learningService.load(user)).learning.schedule).toBe(schedule);
+    const decision = (await learningService.load(user)).learning.aiDecidedAt!;
+    const mode = (await learningService.list()).posttestSettings;
+    const research = await learningService.setPosttestMode({ ...mode, immediate: false });
+    const state = (await learningService.load(user)).learning;
+    expect(Date.parse(state.schedule) - Date.parse(decision)).toBe(7 * 86400000);
+    await learningService.setPosttestMode({ ...research, immediate: true });
     expect((await learningService.list()).people.find((p) => p.id === 'v3-unit-b')?.learning.pre).toBeNull();
   });
 });

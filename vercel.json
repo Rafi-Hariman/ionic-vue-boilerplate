@@ -7,5 +7,8 @@
     "api/tamara.ts": { "maxDuration": 60 }
   },
   "rewrites": [{ "source": "/((?!api(?:/|$)|assets(?:/|$)|media(?:/|$)|flipbook(?:/|$)|@|__|src(?:/|$)|node_modules(?:/|$))[^.]*)", "destination": "/index.html" }],
-  "headers": [{"source": "/api/(.*)", "headers": [{"key":"Cache-Control","value":"no-store"},{"key":"X-Content-Type-Options","value":"nosniff"}]}]
+  "headers": [
+    { "source": "/fonts/(.*).ttf", "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }] },
+    {"source": "/api/(.*)", "headers": [{"key":"Cache-Control","value":"no-store"},{"key":"X-Content-Type-Options","value":"nosniff"}]}
+  ]
 }

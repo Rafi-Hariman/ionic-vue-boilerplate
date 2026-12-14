@@ -63,7 +63,6 @@
   --app-chat-user-shadow: 0 8px 24px #6a4bd055;
   --app-chat-orb-shadow: 0 0 18px #a995ffaa;
   --app-chat-compose-shadow: 0 14px 40px #0006;
-  --app-chat-focus-shadow: 0 0 0 3px #a995ff44, 0 14px 50px #6a4bd077;
   --app-chat-radius-ai: 6px 22px 22px 22px;
   --app-chat-radius-user: 22px 22px 6px 22px;
   --app-quiz-muted: #4a4a86;
@@ -109,6 +108,8 @@
   --app-home-line: #e7dfce;
   --app-home-hero-copy: #d6d5ee;
   --app-home-media-line: #cfc6b0;
+  --app-home-media-done-bg: #edf5ef;
+  --app-home-media-done-line: #b5d8c2;
   --app-home-radius-logo: 11px;
   --app-home-radius-card: 22px;
   --app-home-radius-media: 14px;
@@ -151,8 +152,8 @@
   --app-radius-frame: 28px;
   --app-shadow-soft: 4px 4px 0 var(--app-text);
   --app-shadow-button: 3px 3px 0 var(--app-text);
-  --app-focus-ring: 0 0 0 2px var(--app-brand);
-  --app-error-ring: 0 0 0 2px var(--app-danger);
+  --app-focus-ring: 0 0 0 1px var(--app-brand);
+  --app-error-ring: 0 0 0 1px var(--app-danger);
   --app-gutter: 20px;
   --app-field-height: 56px;
 

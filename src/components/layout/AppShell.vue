@@ -1,6 +1,6 @@
 <template>
   <IonPage :class="['app-shell', `app-shell-${role}`]">
-    <IonSplitPane :content-id="contentId" when="lg">
+    <IonSplitPane :content-id="contentId" :when="role === 'admin' ? 'xl' : 'lg'">
       <SideMenu :role="role" :content-id="contentId" />
       <div :id="contentId" class="shell-content">
         <AdminTopbar v-if="role === 'admin'" />

@@ -159,7 +159,7 @@ ion-alert.tamara-confirm-dialog .alert-button-inner {
   justify-content: center;
   overflow-wrap: anywhere;
 }
-ion-modal.tamara-modal :is(.tamara-dialog-action, input):focus-visible,
+ion-modal.tamara-modal .tamara-dialog-action:focus-visible,
 ion-alert.tamara-confirm-dialog .alert-button:focus-visible {
   outline: 3px solid var(--app-pretest-ink);
   outline-offset: 4px;

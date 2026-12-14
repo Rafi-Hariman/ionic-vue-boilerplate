@@ -139,7 +139,7 @@
           <IonIcon :icon="lockClosedOutline" aria-hidden="true" />
           <h2>Bekali diri sebelum berlatih.</h2>
           <p>
-            Selesaikan modul, video, dan e-poster untuk membuka simulasi. Tahap ini opsional setelah materi selesai.
+            Selesaikan modul dan video untuk membuka simulasi. Tahap ini opsional setelah materi selesai.
           </p>
           <RouterLink to="/app/materials" class="sim-button primary">Lihat materi</RouterLink>
         </section>
@@ -153,10 +153,10 @@
               <template v-else>
                 <IonIcon :icon="checkmarkCircleOutline" aria-hidden="true" />
                 <h2>{{ d.ai === 'skipped' ? 'Pilihan Anda sudah dicatat.' : 'Terima kasih sudah berlatih.' }}</h2>
-                <p v-if="d.ai === 'skipped'">
-                  Anda memilih melewati simulasi. Selanjutnya, tunggu jadwal posttest dari peneliti.
-                </p>
-                <p v-else>Anda bisa berlatih lagi kapan saja tanpa mengubah jadwal posttest.</p>
+                <p v-if="d.post !== null">Posttest sudah selesai. Anda bisa melihat kembali hasil evaluasi.</p>
+                <p v-else-if="learning.postAvailable">Anda bisa langsung mengerjakan posttest.</p>
+                <p v-else-if="d.aiDecidedAt">Posttest terbuka 7 hari setelah Anda menyelesaikan atau melewati simulasi. Latihan ulang tidak mengubah jadwal.</p>
+                <p v-else>Lihat jadwal posttest untuk langkah berikutnya.</p>
               </template>
               <p v-if="actionError" class="sim-error" role="alert">{{ actionError }}</p>
               <div class="sim-result-actions">
@@ -180,8 +180,8 @@
                     <IonIcon :icon="refreshOutline" aria-hidden="true" /> Simulasi lagi
                   </button>
                 </template>
-                <RouterLink to="/app/posttest" class="sim-button" :class="d.ai === 'completed' ? 'ghost' : 'primary'"
-                  >Lihat langkah berikutnya</RouterLink
+                <RouterLink :to="d.post !== null ? '/app/results' : '/app/posttest'" class="sim-button" :class="d.ai === 'completed' ? 'ghost' : 'primary'"
+                  >{{ d.post !== null ? 'Lihat hasil' : learning.postAvailable ? 'Mulai posttest' : 'Lihat langkah berikutnya' }}</RouterLink
                 >
               </div>
             </section>
@@ -280,7 +280,7 @@
             <section v-else class="sim-card sim-skip">
               <div>
                 <h3>Ingin melanjutkan tanpa simulasi?</h3>
-                <p>Anda tetap dapat mengikuti posttest setelah jadwal ditentukan peneliti.</p>
+                <p>Melewati simulasi tidak menghalangi Anda mengikuti posttest.</p>
               </div>
               <button type="button" class="sim-button ghost" :disabled="sending || learning.busy" @click="skip">
                 Lewati simulasi<span class="sim-arrow"
@@ -563,7 +563,7 @@ async function skip(): Promise<void> {
       ...participantDialog(),
       header: 'Lewati simulasi?',
       message:
-        'Simulasi bersifat opsional. Percakapan yang sudah tersimpan tetap dapat ditinjau peneliti. Setelah melewati, Anda menunggu jadwal posttest.',
+        'Simulasi bersifat opsional. Percakapan yang sudah tersimpan tetap dapat ditinjau peneliti.',
       buttons: [
         { text: 'Kembali', role: 'cancel' },
         { text: 'Lewati', role: 'confirm' },

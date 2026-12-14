@@ -58,6 +58,11 @@ ion-icon {
   height: 22px;
 }
 @media (min-width: 992px) {
+  .bottom-tabs:not(.admin-tabs) {
+    display: none;
+  }
+}
+@media (min-width: 1200px) {
   .bottom-tabs {
     display: none;
   }

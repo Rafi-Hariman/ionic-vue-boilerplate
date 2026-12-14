@@ -70,6 +70,8 @@ Semua resource melalui `/api/tamara?resource=...`, memakai `Authorization: Beare
 | POST | `simulation/turns` | `scenario`, `message`, `requestId`, `turn`, serta `practiceId` opsional untuk latihan ulang |
 | PUT | `simulation/decision` | `action: simulationSkip` atau `simulationComplete` |
 | GET | `admin/participants` | query `cursor` opsional |
+| GET | `admin/settings` | Mode akses posttest dan revisi saat ini |
+| PUT | `admin/posttest-mode` | `immediate` (boolean), `revision` dari admin/settings |
 | PUT | `admin/schedule` | `uid`, `value`, `expectedSchedule` |
 
 GET tidak membuat atau memodifikasi dokumen. Panggil sinkronisasi profil melalui auth terlebih dahulu. Endpoint POST tanpa resource masih menerima action lama dengan aturan bisnis yang sama, termasuk pembuatan profil pada legacy load. Aksi yang bertentangan dengan resource ditolak.

@@ -23,10 +23,10 @@
         Dikirim: {{ submittedLabel }} ·
         {{ submission.timestampSource === 'server' ? 'waktu server' : 'waktu perangkat' }}
       </p>
-      <details v-if="submission.instrumentVersion === instrumentVersion" class="v3-answer-details">
-        <summary>Lihat {{ questions.length }} jawaban</summary>
+      <details v-if="visibleQuestions.length" class="v3-answer-details">
+        <summary>Lihat {{ visibleQuestions.length }} jawaban</summary>
         <ol class="v3-answer-list">
-          <li v-for="(question, i) in questions" :key="question.id">
+          <li v-for="(question, i) in visibleQuestions" :key="question.id">
             <p class="v3-kicker">
               {{ question.section === 'knowledge' ? 'Pengetahuan' : 'Sikap' }} {{ question.number }}
             </p>
@@ -47,7 +47,7 @@
 </template>
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { AssessmentQuestion, AssessmentSubmission } from '@/services/assessments';
+import { knowledgeOnlyVersion, type AssessmentQuestion, type AssessmentSubmission } from '@/services/assessments';
 const props = defineProps<{
   title: string;
   legacyScore: number | null;
@@ -55,6 +55,11 @@ const props = defineProps<{
   questions: readonly AssessmentQuestion[];
   instrumentVersion: string;
 }>();
+const visibleQuestions = computed(() => {
+  const version = props.submission?.instrumentVersion;
+  if (version === knowledgeOnlyVersion) return props.questions.filter((q) => q.section === 'knowledge');
+  return version === props.instrumentVersion ? props.questions : [];
+});
 const submittedLabel = computed(() => {
   const date = props.submission?.submittedAt;
   if (!date || !Number.isFinite(Date.parse(date))) return 'Tidak tersedia';

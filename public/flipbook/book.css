@@ -1,4 +1,4 @@
-/* Extracted from samples.html: original client book styles. */
+/* Kenali Lindungi — gaya buku pelatihan guru dengan penyesuaian untuk iframe TAMARA. */
 
 :root {
   --bg: #fff6e5;
@@ -488,6 +488,10 @@ details > div {
   gap: 10px;
 }
 
+.rw input:focus {
+  outline: 1px solid var(--ink);
+  outline-offset: 1px;
+}
 .rw input {
   font: 600 16px Nunito;
   padding: 10px 14px;
@@ -534,29 +538,6 @@ details > div {
   padding: 60px 0;
   text-align: center;
   background: #7b61ff22;
-}
-
-.cert {
-  max-width: 620px;
-  margin: 20px auto 0;
-  padding: 30px;
-  transform: rotate(-1deg);
-}
-
-.cert h3 {
-  font-size: 34px;
-}
-
-.cert .nm {
-  font: 700 30px Fredoka;
-  border-bottom: 3px dashed var(--ink);
-  display: inline-block;
-  min-width: 60%;
-  margin: 14px 0;
-}
-
-.lock {
-  opacity: 0.55;
 }
 
 .toast {
@@ -993,8 +974,8 @@ footer {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   transition:
-    transform 350ms cubic-bezier(0.55, 0.05, 0.25, 1),
-    box-shadow 350ms;
+    transform 800ms cubic-bezier(0.42, 0, 0.28, 1),
+    box-shadow 800ms ease-in-out;
   pointer-events: none;
   padding: 0;
 }
@@ -1232,15 +1213,17 @@ html {
   color-scheme: light;
 }
 .desk {
+  height: 100vh;
+  height: 100dvh;
   min-height: 0;
   padding: 24px 22px 20px;
   overflow: hidden;
 }
 .book {
   width: min(760px, calc(100% - 18px));
-  height: 660px;
+  height: auto;
   min-height: 0;
-  flex: none;
+  flex: 1 1 auto;
 }
 .hint {
   text-align: center;
@@ -1266,9 +1249,7 @@ input {
   .desk {
     padding: 18px 20px 16px 12px;
   }
-  .book {
-    height: 620px;
-  }
+
   .pgi {
     padding: 24px 14px 48px 32px;
   }
@@ -1312,11 +1293,57 @@ input {
   }
 }
 
-/* Completion follows the application's right-aligned action convention. */
-#fin.completion-action {
-  display: block;
-  margin-inline-start: auto;
-  margin-inline-end: 0;
+/* Auto margins collapse when the closing text needs to scroll. */
+.closing-page {
+  display: flex;
+  flex-direction: column;
+  padding-block: 36px;
+  text-align: center;
+}
+.closing-content {
+  flex: none;
+  width: min(100%, 520px);
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(16px, 3vh, 28px);
+  justify-items: center;
+  text-wrap: pretty;
+}
+.closing-content h2 {
+  font-size: clamp(28px, 5.5vw, 40px);
+  margin: 0;
+}
+.closing-help, .closing-note {
+  color: var(--mut);
+  font-size: 15px;
+}
+.closing-help {
+  border-block: 1px solid color-mix(in srgb, var(--mut) 22%, transparent);
+  padding-block: clamp(14px, 2.5vh, 22px);
+}
+.closing-note {
+  font-size: 14px;
+  max-width: 46ch;
+}
+#fin {
   max-width: 100%;
   white-space: normal;
+  line-height: 1.35;
+}
+@media (max-width: 520px) {
+  .ctl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+  .ctl .btn {
+    padding-inline: 4px;
+    font-size: 14px;
+  }
+  #next { grid-area: 1 / 2; }
+  .closing-page { padding-block: 24px 44px; }
+  .closing-content { gap: 16px; }
+  #fin { padding-inline: 12px; }
 }

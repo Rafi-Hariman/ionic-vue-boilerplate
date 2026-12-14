@@ -1,11 +1,20 @@
 import legacy from '@vitejs/plugin-legacy';
 import vue from '@vitejs/plugin-vue';
 import path from 'path';
-import { loadEnv } from 'vite';
+import { loadEnv, type ViteDevServer, type PreviewServer } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 import { validateBuildEnv } from './server/build-env';
 import { localApi } from './server/dev-api';
+
+// The sandboxed flipbook loads local fonts from an opaque origin.
+function serveBookFonts(server: ViteDevServer | PreviewServer): void {
+  server.middlewares.use((req, res, next) => {
+    if (/^\/fonts\/(fredoka|nunito)-\d+\.ttf(?:\?|$)/.test(req.url ?? ''))
+      res.setHeader('Access-Control-Allow-Origin', '*');
+    next();
+  });
+}
 
 // https://vitejs.dev/config/
 export default defineConfig(({ command, mode, isPreview }) => {
@@ -15,7 +24,12 @@ export default defineConfig(({ command, mode, isPreview }) => {
     validateBuildEnv(env);
   }
   return {
-    plugins: [vue(), legacy(), command === 'serve' && !isPreview && localApi(env)],
+    plugins: [
+      vue(),
+      legacy(),
+      { name: 'flipbook-fonts', configureServer: serveBookFonts, configurePreviewServer: serveBookFonts },
+      command === 'serve' && !isPreview && localApi(env),
+    ],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),

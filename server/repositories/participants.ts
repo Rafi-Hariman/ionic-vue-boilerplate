@@ -1,8 +1,13 @@
 import type { DecodedIdToken } from 'firebase-admin/auth';
 import { Timestamp, FieldPath, type DocumentReference, type Transaction } from 'firebase-admin/firestore';
 
-import { assessmentInstrument, previousInstrumentVersion, type AssessmentType } from '../../shared/assessments.js';
-import { freshLearning, type Participant, type LearningState, type LearningAction } from '../../shared/learning.js';
+import {
+  assessmentInstrument,
+  knowledgeOnlyVersion,
+  previousInstrumentVersion,
+  type AssessmentType,
+} from '../../shared/assessments.js';
+import { applyPosttestSettings, defaultPosttestSettings, type PosttestSettings, freshLearning, type Participant, type LearningState, type LearningAction } from '../../shared/learning.js';
 import { adminServices } from '../firebase.js';
 import { HttpError } from '../http/errors.js';
 import { documentId } from '../http/validation.js';
@@ -61,9 +66,11 @@ export function canonicalParticipant(
     if (
       attempt &&
       (attempt.instrumentVersion === assessmentInstrument.version ||
+        attempt.instrumentVersion === knowledgeOnlyVersion ||
         attempt.instrumentVersion === previousInstrumentVersion)
     ) {
       for (const [index, question] of assessmentInstrument.questions.entries()) {
+        if (question.section === 'attitude' && attempt.instrumentVersion !== assessmentInstrument.version) continue;
         const option = record(attempt.answers)[question.id];
         if (typeof option === 'string' && option.startsWith(question.id + '-')) {
           const answer = Number(option.slice(question.id.length + 1));
@@ -75,11 +82,12 @@ export function canonicalParticipant(
         state.submissions[kind] = attempt.submission as LearningState['submissions'][AssessmentType];
     }
   }
-  for (const kind of ['module', 'video', 'poster'] as const) {
+  for (const kind of ['module', 'video'] as const) {
     state.media[kind] = millis(progress[kind + 'CompletedAt']) !== null;
     const at = iso(progress[kind + 'CompletedAt']);
     if (at) state.mediaConfirmedAt[kind] = at;
   }
+  state.posttestStarted = millis(post?.startedAt) !== null || (state.assessmentRevisions?.posttest ?? 0) > 0;
   state.ai =
     progress.simulationDecision === 'completed'
       ? 'completed'
@@ -90,7 +98,6 @@ export function canonicalParticipant(
   const schedule = millis(progress.posttestAvailableAt);
   state.schedule = schedule === null ? '' : new Date(schedule + 7 * 3600000).toISOString().slice(0, 19) + '+07:00';
   state.flipbook = (progress.ionicFlipbook as LearningState['flipbook']) ?? null;
-  state.posterCompletion = progress.ionicPosterCompletion === 'demo-placeholder' ? 'demo-placeholder' : null;
   state.scenario = simulation?.scenarioId === 'sinta' ? 0 : simulation?.scenarioId === 'dimas' ? 1 : null;
   const messages = Array.isArray(simulation?.messages) ? (simulation.messages as { role: string; text: string }[]) : [];
   // Opening is rendered separately by Ionic; canonical transcript retains it unchanged.
@@ -138,10 +145,23 @@ export function simulationRef(uid: string, practiceId?: string): DocumentReferen
   const id = practiceId ? 'practice-' + documentId(practiceId) : 'current';
   return adminServices().db.collection('simulationAttempts').doc(documentId(uid)).collection('attempts').doc(id);
 }
+export function posttestSettingsRef(): DocumentReference {
+  return adminServices().db.collection('settings').doc('posttest');
+}
+export async function readPosttestSettings(tx?: Transaction): Promise<PosttestSettings> {
+  const ref = posttestSettingsRef();
+  const snapshot = tx ? await tx.get(ref) : await ref.get();
+  if (!snapshot.exists) return { ...defaultPosttestSettings };
+  const data = snapshot.data();
+  if (typeof data?.immediate !== 'boolean' || !Number.isSafeInteger(data.revision) || data.revision < 0)
+    throw new HttpError(500, 'Pengaturan posttest tidak valid.');
+  return { immediate: data.immediate, revision: data.revision };
+}
 export async function readParticipant(
   uid: string,
   tx?: Transaction,
   session?: 'latest' | { practiceId: string },
+  settings?: PosttestSettings,
 ): Promise<ParticipantDocument> {
   const refs = [
     participantRef(uid),
@@ -176,6 +196,7 @@ export async function readParticipant(
     docs[3]!.data(),
     simulation,
   );
+  applyPosttestSettings(participant.learning, settings ?? await readPosttestSettings(tx));
   if (practiceId) participant.learning.practiceId = practiceId;
   return participant;
 }
@@ -220,6 +241,7 @@ export function writeLearning(
     if (
       old &&
       old.instrumentVersion !== assessmentInstrument.version &&
+      old.instrumentVersion !== knowledgeOnlyVersion &&
       old.instrumentVersion !== previousInstrumentVersion
     )
       throw new HttpError(
@@ -235,35 +257,33 @@ export function writeLearning(
       }),
     );
     const submission = state.submissions[kind];
-    tx.set(
-      attemptRef(doc.id, kind),
-      {
-        kind,
-        instrumentVersion: assessmentInstrument.version,
-        answers,
-        startedAt: old?.startedAt ?? now,
-        completedAt: submission ? Timestamp.fromDate(new Date(submission.submittedAt)) : null,
-        score: submission?.knowledgeScore ?? null,
-        correctCount: submission?.knowledgeCorrect ?? null,
-        questionCount: assessmentInstrument.questions.length,
-        revision: Number(old?.revision ?? 0) + 1,
-        updatedAt: now,
-        ...(submission ? { submission } : {}),
-      },
-      { merge: true },
-    );
+    const attempt = {
+      kind,
+      instrumentVersion: assessmentInstrument.version,
+      answers,
+      startedAt: old?.startedAt ?? now,
+      completedAt: submission ? Timestamp.fromDate(new Date(submission.submittedAt)) : null,
+      score: submission?.knowledgeScore ?? null,
+      correctCount: submission?.knowledgeCorrect ?? null,
+      questionCount: assessmentInstrument.questions.length,
+      revision: Number(old?.revision ?? 0) + 1,
+      updatedAt: now,
+      ...(submission ? { submission } : {}),
+    };
+    // Replace the answers map as a unit so retired items cannot reappear after a draft upgrade.
+    tx.set(attemptRef(doc.id, kind), attempt, { mergeFields: Object.keys(attempt) });
     if (submission) update[kind + 'CompletedAt'] = now;
   } else if (action.action === 'flipbook' || action.action === 'complete') {
     if (state.flipbook) update.ionicFlipbook = state.flipbook;
     if (action.action === 'complete') {
       update[action.kind + 'CompletedAt'] = doc.progress[action.kind + 'CompletedAt'] ?? now;
-      if (action.kind === 'poster') update.ionicPosterCompletion = state.posterCompletion;
-      if (Object.values(state.media).every(Boolean))
+      if (state.media.module && state.media.video)
         update.allMaterialsCompletedAt = doc.progress.allMaterialsCompletedAt ?? now;
     }
   } else {
     update.simulationDecision = state.ai;
-    update.simulationDecisionAt = doc.progress.simulationDecisionAt ?? now;
+    update.simulationDecisionAt = doc.progress.simulationDecisionAt ??
+      (state.aiDecidedAt ? Timestamp.fromDate(new Date(state.aiDecidedAt)) : now);
     if (state.ai === 'completed') {
       if (!doc.simulation?.feedback) throw new HttpError(409, 'Umpan balik simulasi belum tersedia.');
       update.simulationCompletedAt = doc.progress.simulationCompletedAt ?? now;
@@ -272,7 +292,7 @@ export function writeLearning(
   }
   tx.set(progressRef(doc.id), update, { merge: true });
 }
-export async function listParticipants(cursor: unknown): Promise<{ people: Participant[]; cursor: string | null }> {
+export async function listParticipants(cursor: unknown, settings: PosttestSettings): Promise<{ people: Participant[]; cursor: string | null }> {
   const { db } = adminServices();
   const adminSnapshot = await db.collection('admins').get();
   const adminIds = new Set(adminSnapshot.docs.map((entry) => entry.id));
@@ -299,7 +319,7 @@ export async function listParticipants(cursor: unknown): Promise<{ people: Parti
 
   const page = eligible.slice(0, 100);
   return {
-    people: await Promise.all(page.map(async (uid) => publicParticipant(await readParticipant(uid)))),
+    people: await Promise.all(page.map(async (uid) => publicParticipant(await readParticipant(uid, undefined, undefined, settings)))),
     cursor: hasMore ? page.at(-1)! : null,
   };
 }

@@ -1,4 +1,4 @@
-import type { Participant, LearningAction } from '../learning.js';
+import type { Participant, LearningAction, PosttestSettings } from '../learning.js';
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
 export interface ApiSuccess<T> {
@@ -16,6 +16,7 @@ export interface Profile {
   consentAt: string | null;
 }
 export interface ParticipantPage {
+  posttestSettings: PosttestSettings;
   people: Participant[];
   cursor: string | null;
   serverNow: string;
@@ -35,7 +36,8 @@ export interface SimulationTurnInput {
 }
 export type TamaraCommand =
   | LearningAction
-  | { action: 'profile' | 'load' }
+  | { action: 'profile' | 'load' | 'adminSettings' }
   | { action: 'adminList'; cursor?: string | null }
+  | ({ action: 'posttestMode' } & PosttestSettings)
   | ({ action: 'schedule' } & ScheduleInput)
   | ({ action: 'simulationSend' } & SimulationTurnInput);

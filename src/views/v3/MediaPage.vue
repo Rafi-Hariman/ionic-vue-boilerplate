@@ -21,9 +21,9 @@
       <RouterLink to="/app/pretest" class="v3-button primary">Buka pretest</RouterLink>
     </section>
     <template v-else-if="learning.data && !learning.error && !learning.loading">
-      <span v-if="kind !== 'video' && learning.data.media[kind]" class="v3-badge" role="status">{{
-        kind === 'poster' ? '✓ Pratinjau sudah ditinjau' : '✓ Selesai dipelajari · Anda dapat membuka kembali'
-      }}</span>
+      <span v-if="kind !== 'video' && learning.data.media[kind]" class="v3-badge" role="status">
+        ✓ Selesai dipelajari · Anda dapat membuka kembali
+      </span>
       <template v-if="kind === 'module'">
         <FlipbookEmbed @progress="updateBookProgress" @request-complete="complete" />
         <section class="v3-card" aria-labelledby="module-completion-title">
@@ -175,39 +175,6 @@
           </button>
         </nav>
       </template>
-      <template v-else
-        ><section class="v3-card v3-stack" aria-labelledby="poster-title">
-          <h2 id="poster-title">{{ learning.content.poster.title }}</h2>
-          <p>{{ learning.content.poster.description }}</p>
-          <div class="v3-poster-dummy" aria-label="Contoh susunan e-poster, tanpa materi final">
-            <IonIcon :icon="imageOutline" aria-hidden="true" />
-            <p class="v3-kicker">Pratinjau e-poster</p>
-            <div v-for="(section, i) in learning.content.poster.sections" :key="section" class="v3-poster-slot">
-              <span class="v3-kicker">{{ i + 1 }}</span><strong>{{ section }}</strong>
-              <span class="v3-poster-lines" aria-hidden="true"></span>
-            </div>
-          </div>
-          <div class="v3-callout">
-            <IonIcon :icon="informationCircleOutline" aria-hidden="true" />
-            <p>
-              Konfirmasi hanya mencatat bahwa Anda telah melihat pratinjau. Tinjauan ini tidak dihitung sebagai data penelitian.
-            </p>
-          </div>
-          <label class="v3-check">
-            <input v-model="posterReviewed" type="checkbox" :disabled="confirming || learning.data.media.poster" />
-            Saya sudah melihat seluruh pratinjau.
-          </label>
-          <div class="form-actions">
-            <button
-              class="v3-button primary"
-              :disabled="!posterReviewed || learning.data.media.poster || confirming"
-              @click="complete"
-            >
-              {{ learning.data.media.poster ? 'Pratinjau sudah ditinjau' : 'Konfirmasi tinjauan' }}
-            </button>
-          </div>
-        </section></template
-      >
     </template>
   </PageFrame>
 </template>
@@ -218,7 +185,6 @@ import { IonIcon, onIonViewWillEnter, onIonViewWillLeave, alertController, useIo
 import {
   lockClosedOutline,
   informationCircleOutline,
-  imageOutline,
   arrowBackOutline,
   arrowForwardOutline,
   arrowUpOutline,
@@ -274,7 +240,6 @@ function reloadVideo(id: string): void {
   });
 }
 const watched = ref(false);
-const posterReviewed = ref(false);
 let active = false;
 let contextVersion = 0;
 let dialog: HTMLIonAlertElement | undefined;
@@ -289,8 +254,6 @@ async function complete(): Promise<void> {
     !learning.data ||
     learning.data.pre === null ||
     learning.data.media[props.kind] ||
-    (props.kind === 'poster' &&
-      (!posterReviewed.value || learning.content.poster.kind !== 'development-placeholder')) ||
     (props.kind === 'module' && !moduleReachedEnd.value) ||
     (props.kind === 'video' && !watched.value)
   )
@@ -304,16 +267,14 @@ async function complete(): Promise<void> {
   try {
     alert = await alertController.create({
       ...participantDialog(),
-      header: kind === 'poster' ? 'Konfirmasi tinjauan?' : 'Konfirmasi selesai?',
+      header: 'Konfirmasi selesai?',
       message:
         props.kind === 'module'
           ? 'Saya telah selesai membaca modul. Materi tetap dapat dibuka kembali.'
-          : kind === 'video'
-            ? 'Saya telah menonton kedua video sampai akhir. Materi tetap dapat dibuka kembali.'
-            : 'Yang tercatat hanya tinjauan pratinjau. Materi lengkap belum tersedia.',
+          : 'Saya telah menonton kedua video sampai akhir. Materi tetap dapat dibuka kembali.',
       buttons: [
         { text: 'Kembali', role: 'cancel' },
-        { text: kind === 'poster' ? 'Konfirmasi tinjauan' : 'Konfirmasi selesai', role: 'confirm' },
+        { text: 'Konfirmasi selesai', role: 'confirm' },
       ],
     });
     if (!active || version !== contextVersion) return;
@@ -333,8 +294,7 @@ async function complete(): Promise<void> {
       kind === props.kind &&
       learning.data?.pre != null &&
       (kind !== 'module' || moduleReachedEnd.value) &&
-      (kind !== 'video' || watched.value) &&
-      (kind !== 'poster' || posterReviewed.value)
+      (kind !== 'video' || watched.value)
     ) {
       await learning.complete(
         kind,
@@ -369,7 +329,6 @@ watch([() => auth.user?.id, () => props.kind], () => {
   videoStates.value = {};
   videoStep.value = 0;
   watched.value = false;
-  posterReviewed.value = false;
   completionError.value = '';
   learning.load();
 });

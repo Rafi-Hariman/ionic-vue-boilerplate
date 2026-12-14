@@ -111,7 +111,7 @@ const initial = computed(() => auth.user?.name.trim().charAt(0).toLocaleUpperCas
     display: none;
   }
 }
-@media (max-width: 991px) {
+@media (max-width: 1199px) {
   .admin-topbar__logout {
     display: block;
   }
@@ -119,7 +119,7 @@ const initial = computed(() => auth.user?.name.trim().charAt(0).toLocaleUpperCas
     display: none;
   }
 }
-@media (min-width: 992px) {
+@media (min-width: 1200px) {
   .admin-topbar {
     padding-inline: 32px;
   }

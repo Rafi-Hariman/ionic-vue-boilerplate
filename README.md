@@ -1,8 +1,10 @@
 # TAMARA
 
-Pembelajaran perlindungan anak berbasis Ionic Vue 9, Vue 3 Composition API, TypeScript strict, Vite, dan Pinia. Revisi aktif pada branch `design/client-bold-v3` memakai guided journey responden, flipbook iframe asli, serta admin clean. Alur: pretest → tiga media → pilihan simulasi → jadwal admin → posttest.
+Pembelajaran perlindungan anak berbasis Ionic Vue 9, Vue 3 Composition API, TypeScript strict, Vite, dan Pinia. Revisi aktif pada branch `design/client-bold-v3` memakai guided journey responden, flipbook iframe asli, serta admin clean. Alur: pretest → modul dan video → pilihan simulasi → posttest → hasil.
 
-**Demo lokal opsional** data tersimpan di browser, dengan login email presentasi dan respons simulasi contoh. Workspace lokal memakai Firebase project modul-interaktif-web sebagai penerus React. Koneksi Authentication dan Firestore diperiksa read-only; login Google di deployment belum diverifikasi. Demo hanya tersedia melalui VITE_DATA_MODE=demo pada server development di localhost atau loopback. Instrumen 10 soal pengetahuan per tes dan e-poster dummy masih khusus pengembangan; jangan gunakan untuk data penelitian asli.
+Di **Admin → Pengaturan**, aktifkan Mode Demo untuk membuka posttest langsung setelah keputusan simulasi, atau matikan untuk memakai Mode Penelitian dengan masa tunggu 7 hari. Pengaturan awal adalah Mode Demo. Perubahan berlaku untuk semua peserta sampai admin menggantinya kembali, tanpa deploy ulang. Peserta yang sudah memulai posttest tetap dapat melanjutkan.
+
+**Demo lokal opsional** data tersimpan di browser, dengan login email presentasi dan respons simulasi contoh. Workspace lokal memakai Firebase project modul-interaktif-web sebagai penerus React. Koneksi Authentication dan Firestore diperiksa read-only; login Google di deployment belum diverifikasi. Demo hanya tersedia melalui VITE_DATA_MODE=demo pada server development di localhost atau loopback. Setiap tes berisi 10 soal pengetahuan dan 10 pernyataan sikap. Gunakan akun uji selama validasi instrumen.
 
 Panduan utama: [setup backend dan kontrak API](docs/project-docs/revision/BACKEND-SETUP.md), [status JOBS](docs/project-docs/revision/JOBS.md), [laporan implementasi terbaru](docs/project-docs/revision/IMPLEMENTATION-BATCH-03.md).
 
@@ -23,9 +25,9 @@ Buka URL yang ditampilkan Vite. Demo tidak memerlukan Ionic CLI atau konfigurasi
 
 Untuk redesign lokal tanpa login, isi `VITE_DESIGN_PREVIEW=true` pada `.env.local`. Semua route dapat dibuka langsung; peran preview otomatis mengikuti route admin/peserta. Materi, posttest, simulasi, dan hasil V3 terbuka dengan data contoh. Simulasi memakai balasan contoh tanpa Gemini/Firebase; state V3 hanya di memori dan disiapkan ulang saat berpindah halaman. Set `VITE_DESIGN_PREVIEW=false` untuk mengembalikan login dan prasyarat normal. Flag ini diabaikan pada build produksi.
 
-Saat menjalankan server development dalam mode demo, login sebagai responden lalu buka `/app/posttest?preview=1`. Preview melewati prasyarat materi dan jadwal hanya untuk tampilan pengujian. Isi 10 jawaban lalu kirim untuk melihat status selesai; tombol **Lihat hasil** membuka `/app/results?preview=1`. Hasil dihitung dari jawaban preview menggunakan perhitungan instrumen yang sudah ada; pretest ditampilkan sebagai `—` karena tidak disertakan.
+Saat menjalankan server development dalam mode demo, login sebagai responden lalu buka `/app/posttest?preview=1`. Preview melewati prasyarat materi dan jadwal hanya untuk tampilan pengujian. Isi 20 jawaban lalu kirim untuk melihat status selesai; tombol **Lihat hasil** membuka `/app/results?preview=1`. Hasil dihitung dari jawaban preview menggunakan perhitungan instrumen yang sudah ada; pretest ditampilkan sebagai `—` karena tidak disertakan.
 
-Parameter preview hanya berlaku saat development dalam mode demo atau pratinjau desain. Sesi Firebase aktif selalu mengikuti jadwal dan progres peserta. Menu biasa tidak menampilkan kontrol pengujian. Jawaban/hasil preview hanya disimpan dalam memori dan dihapus saat reload, pergantian akun, atau logout. Preview tidak memanggil API penyimpanan, mengubah progres peserta, atau membuka akses posttest produksi. URL tanpa `?preview=1` tetap mengikuti aturan biasa; build produksi mengabaikan parameter preview.
+Parameter preview hanya berlaku saat development dalam mode demo atau pratinjau desain. Sesi Firebase aktif selalu mengikuti progres peserta dan aturan akses posttest yang aktif. Menu biasa tidak menampilkan kontrol pengujian. Jawaban/hasil preview hanya disimpan dalam memori dan dihapus saat reload, pergantian akun, atau logout. Preview tidak memanggil API penyimpanan, mengubah progres peserta, atau membuka akses posttest produksi. URL tanpa `?preview=1` tetap mengikuti aturan biasa; build produksi mengabaikan parameter preview.
 
 ## Akun demo
 
@@ -46,7 +48,7 @@ Untuk mengulang demo, hapus hanya key berawalan `sehat-bersama:` pada localStora
 
 - Simulasi AI menggabungkan acuan `src/assets/redesign-ui/TAMARA · revisi.html` dan `src/assets/redesign-ui/simulasi-ai-start-chat.html` dalam `src/views/v3/SimulationPage.vue`: pilihan skenario krem dan ruang chat gelap. Styling `.simulation-page`/`.simulation-chat` ada di `src/theme/client.css`, dengan token `--app-sim-*`/`--app-chat-*` di `src/theme/variables.css`. Setelah tiga giliran dan konfirmasi selesai, peserta dapat membuka **Refleksi latihan** melalui accordion atau memilih **Simulasi lagi** tanpa batas jumlah sesi. **Lanjutkan simulasi** membuka kembali latihan ulang terakhir yang belum selesai setelah setidaknya satu pasangan pesan tersimpan. Setiap latihan ulang memiliki tiga giliran dan tidak mengubah keputusan awal maupun jadwal posttest. Kontrol pratinjau status dari HTML referensi tidak disertakan dalam alur peserta.
 
-- Halaman depan Posttest mengikuti `src/assets/redesign-ui/Posttest · TAMARA.html` di TestPage.vue dengan CSS `.posttest-landing`. Tampilan pengerjaan soal dan status selesai memakai markup serta styling kuis Pretest yang sama, dengan judul Posttest dan tautan Hasil. Prasyarat jadwal, mode preview, dan pengiriman tetap memakai alur Posttest yang sudah ada.
+- Halaman depan Posttest mengikuti `src/assets/redesign-ui/Posttest · TAMARA.html` di TestPage.vue dengan CSS `.posttest-landing`. Tampilan pengerjaan soal dan status selesai memakai markup serta styling kuis Pretest yang sama, dengan judul Posttest dan tautan Hasil. Setelah posttest peserta berhasil dikirim, aplikasi langsung membuka Hasil.
 
 - Tampilan soal Pretest dan Posttest mengikuti `src/assets/redesign-ui/Pretest · TAMARA Ruang Belajar.html` di TestPage.vue, dengan CSS .pretest-quiz dan token --app-quiz-*. Isi instrumen, urutan pilihan, penyimpanan, serta konfirmasi pengiriman tetap memakai implementasi aplikasi.
 

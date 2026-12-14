@@ -24,17 +24,27 @@
             <p>Ikuti tahapan di bawah. Materi dapat dipelajari kembali setelah pretest selesai.</p>
             <RouterLink :to="next.path" class="home-cta">{{ next.label }} <span aria-hidden="true">→</span></RouterLink>
           </div>
-          <div class="home-progress">
-            <div class="home-progress-top">
-              <b>{{ completed }} dari 6 langkah selesai</b><span class="home-num">{{ learning.progress }}%</span>
+          <div class="home-side">
+            <div class="home-progress">
+              <div class="home-progress-top">
+                <b>{{ completed }} dari 5 langkah selesai</b><span class="home-num">{{ learning.progress }}%</span>
+              </div>
+              <div class="home-segments" role="img" :aria-label="`${completed} dari 5 langkah selesai`">
+                <div v-for="group in progressGroups" :key="group.label" class="home-segment">
+                  <div><i v-for="(done, i) in group.values" :key="i" :class="{ done }"></i></div>
+                  <small>{{ group.label }}</small>
+                </div>
+              </div>
+              <p class="home-note">Dua media dihitung masing-masing. Simulasi dapat diikuti atau dilewati.</p>
             </div>
-            <div class="home-segments" role="img" :aria-label="`${completed} dari 6 langkah selesai`">
-              <div v-for="group in progressGroups" :key="group.label" class="home-segment">
-                <div><i v-for="(done, i) in group.values" :key="i" :class="{ done }"></i></div>
-                <small>{{ group.label }}</small>
+            <div v-if="countdownUnits" class="home-countdown" role="timer" aria-live="off" :aria-label="countdownLabel">
+              <span class="home-countdown-label">Menuju jadwal posttest</span>
+              <div class="home-countdown-units">
+                <span v-for="unit in countdownUnits" :key="unit.label" class="home-countdown-unit">
+                  <strong>{{ unit.value }}</strong><small>{{ unit.label }}</small>
+                </span>
               </div>
             </div>
-            <p class="home-note">Tiga media dihitung masing-masing. Simulasi dapat diikuti atau dilewati.</p>
           </div>
         </section>
         <div class="home-heading">
@@ -58,9 +68,16 @@
             <h3 v-else>{{ step.title }}</h3>
             <p>{{ step.detail }}</p>
             <ul v-if="i === 1" class="home-media">
-              <li v-for="(media, index) in learning.content.media" :key="media.id">
-                Media {{ index + 1
-                }}<span>{{ d.media[media.id] ? 'Selesai' : d.pre === null ? 'Belum dibuka' : 'Siap dipelajari' }}</span>
+              <li
+                v-for="(media, index) in learning.content.media"
+                :key="media.id"
+                :class="{ 'is-complete': d.media[media.id] }"
+              >
+                Media {{ index + 1 }}
+                <span>
+                  <IonIcon v-if="d.media[media.id]" :icon="checkmarkCircle" aria-hidden="true" />
+                  {{ d.media[media.id] ? 'Selesai' : d.pre === null ? 'Belum dibuka' : 'Siap dipelajari' }}
+                </span>
               </li>
             </ul>
             <RouterLink v-if="!step.locked" :to="step.path" class="home-go"
@@ -80,10 +97,10 @@
         </section>
         <section class="v3-journey-progress" aria-label="Progres pembelajaran">
           <div class="v3-row">
-            <strong>{{ completed }} dari 6 langkah selesai</strong><span>{{ learning.progress }}%</span>
+            <strong>{{ completed }} dari 5 langkah selesai</strong><span>{{ learning.progress }}%</span>
           </div>
           <progress :value="learning.progress" max="100" aria-label="Progres pembelajaran"></progress>
-          <p class="v3-muted">Tiga media dihitung masing-masing. Simulasi dapat diikuti atau dilewati.</p>
+          <p class="v3-muted">Dua media dihitung masing-masing. Simulasi dapat diikuti atau dilewati.</p>
         </section>
         <ol class="v3-timeline">
           <li
@@ -136,11 +153,6 @@
                     <template v-else-if="media.id === 'video'">
                       <circle cx="12" cy="12" r="9.5" />
                       <path d="M10 8.5l5.5 3.5-5.5 3.5v-7z" fill="currentColor" />
-                    </template>
-                    <template v-else>
-                      <rect x="3" y="4" width="18" height="16" rx="3" />
-                      <circle cx="16" cy="9" r="1.6" />
-                      <path d="M3.5 17l5-5 4 4 3-3 5 5" />
                     </template>
                   </svg>
                 </div>
@@ -252,6 +264,10 @@
         </section>
       </template>
     </template>
+    <RouterLink v-if="page === 'materials'" to="/app/home" class="materials-back">
+      <IonIcon :icon="arrowBackOutline" aria-hidden="true" />
+      Kembali ke beranda
+    </RouterLink>
     <p v-if="previewMode" role="status">Hasil sementara terpisah dari progres peserta.</p>
   </PageFrame>
 </template>
@@ -261,7 +277,9 @@ import { computed, onUnmounted } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import { IonIcon, onIonViewWillEnter, onIonViewWillLeave } from '@ionic/vue';
 import {
+  arrowBackOutline,
   arrowForwardOutline,
+  checkmarkCircle,
   checkmarkOutline,
   checkmarkCircleOutline,
   lockClosedOutline,
@@ -292,18 +310,18 @@ const titles: Record<string, string> = {
 const descriptions: Record<string, string> = {
   home: 'Lihat posisi Anda dan lanjutkan tahap berikutnya.',
   stages: 'Perjalanan yang jelas, satu langkah demi satu langkah.',
-  materials: 'Tiga cara belajar, satu tujuan yang berarti.',
+  materials: 'Dua cara belajar, satu tujuan yang berarti.',
   results: 'Ruang untuk melihat kembali perjalanan Anda.',
   account: 'Kenali akun dan jaga ruang belajar Anda.',
 };
 const materialCompleted = computed(() => learning.content.media.filter((media) => !!d.value?.media[media.id]).length);
 const progressGroups = computed(() => [
   { label: 'Pretest', values: [d.value?.pre != null] },
-  { label: '3 Media', values: learning.content.media.map((media) => !!d.value?.media[media.id]) },
+  { label: '2 Media', values: learning.content.media.map((media) => !!d.value?.media[media.id]) },
   { label: 'Simulasi', values: [!!d.value && d.value.ai !== 'pending'] },
   { label: 'Posttest', values: [d.value?.post != null] },
 ]);
-const completed = computed(() => Math.round((learning.progress * 6) / 100));
+const completed = computed(() => Math.round((learning.progress * 5) / 100));
 const next = computed(() => {
   if (!d.value || d.value.pre === null) return { path: '/app/pretest', label: 'Mulai Pretest' };
   if (!learning.allMedia) return { path: '/app/materials', label: 'Lanjutkan Materi' };
@@ -312,6 +330,8 @@ const next = computed(() => {
   return { path: '/app/posttest', label: learning.postAvailable ? 'Mulai Posttest' : 'Lihat Jadwal Posttest' };
 });
 const scheduleLabel = computed(() => {
+  if (d.value?.post != null) return 'Jawaban sudah dikirim. Lihat skor Anda di halaman Hasil.';
+  if (learning.postAvailable) return 'Posttest sudah bisa dikerjakan.';
   const value = d.value?.schedule;
   if (!value || !Number.isFinite(Date.parse(value))) return 'Jadwal posttest belum ditentukan oleh peneliti.';
   return (
@@ -321,6 +341,23 @@ const scheduleLabel = computed(() => {
       timeZone: 'Asia/Jakarta',
     }).format(new Date(value)) + ' WIB'
   );
+});
+const countdownUnits = computed(() => {
+  if (!learning.ready || d.value?.post != null || learning.postAvailable) return null;
+  const scheduleTime = d.value?.schedule ? Date.parse(d.value.schedule) : Number.NaN;
+  if (!Number.isFinite(scheduleTime)) return null;
+  const secondsLeft = Math.max(0, Math.floor((scheduleTime - learning.now) / 1000));
+  return [
+    { label: 'Hari', value: String(Math.floor(secondsLeft / 86400)).padStart(2, '0') },
+    { label: 'Jam', value: String(Math.floor((secondsLeft % 86400) / 3600)).padStart(2, '0') },
+    { label: 'Mnt', value: String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, '0') },
+    { label: 'Dtk', value: String(secondsLeft % 60).padStart(2, '0') },
+  ];
+});
+const countdownLabel = computed(() => {
+  const units = countdownUnits.value;
+  if (!units) return '';
+  return `Waktu menuju jadwal posttest: ${units.map(({ value, label }) => `${value} ${label}`).join(', ')}`;
 });
 const steps = computed(() => {
   const preDone = d.value?.pre != null;
@@ -339,8 +376,8 @@ const steps = computed(() => {
     {
       title: 'Materi Pembelajaran',
       detail: preDone
-        ? 'Pelajari modul, video, dan e-poster. Konfirmasikan setiap media setelah selesai.'
-        : 'Selesaikan pretest untuk membuka tiga media pembelajaran.',
+        ? 'Pelajari modul dan video. Konfirmasikan setiap media setelah selesai.'
+        : 'Selesaikan pretest untuk membuka dua media pembelajaran.',
       path: '/app/materials',
       done: learning.allMedia,
       locked: !preDone,
@@ -350,8 +387,8 @@ const steps = computed(() => {
     {
       title: 'Simulasi AI · opsional',
       detail: learning.allMedia
-        ? 'Berlatih dengan skenario fiktif atau pilih lewati untuk menunggu jadwal.'
-        : 'Pilihan simulasi tersedia setelah ketiga media selesai.',
+        ? 'Berlatih dengan skenario fiktif atau pilih lewati untuk melanjutkan.'
+        : 'Pilihan simulasi tersedia setelah kedua media selesai.',
       path: '/app/simulation',
       done: aiDecided,
       locked: !learning.allMedia,
@@ -370,7 +407,7 @@ const steps = computed(() => {
       detail:
         learning.ready || postDone
           ? scheduleLabel.value
-          : 'Selesaikan ketiga media dan tentukan pilihan simulasi terlebih dahulu.',
+          : 'Selesaikan kedua media dan tentukan pilihan simulasi terlebih dahulu.',
       path: '/app/posttest',
       done: postDone,
       locked: !learning.ready && !postDone,

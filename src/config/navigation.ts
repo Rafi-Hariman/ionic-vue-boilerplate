@@ -11,6 +11,8 @@ import {
   statsChartOutline,
   documentText,
   documentTextOutline,
+  settings,
+  settingsOutline,
 } from 'ionicons/icons';
 
 import type { Role } from '@/types';
@@ -33,6 +35,7 @@ export const navigation: Record<Role, NavigationItem[]> = {
   admin: [
     { id: 'overview', label: 'Dashboard', path: '/admin/overview', icon: statsChart, outlineIcon: statsChartOutline },
     { id: 'results', label: 'Hasil', path: '/admin/results', icon: documentText, outlineIcon: documentTextOutline },
+    { id: 'settings', label: 'Pengaturan', path: '/admin/settings', icon: settings, outlineIcon: settingsOutline },
   ],
 };
 export function isNavigationActive(path: string, item: NavigationItem): boolean {

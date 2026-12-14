@@ -6,6 +6,7 @@
     <div class="eval-scores">
       <div v-for="item in scores" :key="item.label">
         <h3>{{ item.label }}</h3>
+        <p>Pengetahuan</p>
         <div class="score-ring">
           <svg viewBox="0 0 120 120" aria-hidden="true">
             <circle cx="60" cy="60" r="52" />
@@ -23,16 +24,26 @@
           <strong>{{ item.score ?? '—' }}</strong>
         </div>
         <p v-if="item.detail">{{ item.detail.correct }} dari {{ item.detail.total }} benar</p>
+        <p v-if="item.detail?.attitudeScore != null">
+          <strong>Sikap {{ item.detail.attitudeScore }} / 40</strong>
+        </p>
       </div>
     </div>
     <p v-if="difference !== null" class="score-change">
-      Perubahan skor {{ difference > 0 ? '+' : '' }}{{ difference }} poin
+      Perubahan skor pengetahuan {{ difference > 0 ? '+' : '' }}{{ difference }} poin
+    </p>
+    <p v-if="attitudeChange !== null" class="score-change">
+      Perubahan skor sikap {{ attitudeChange > 0 ? '+' : '' }}{{ attitudeChange }} poin
     </p>
     <p v-else-if="preview">Pretest tidak disertakan dalam hasil sementara.</p>
   </section>
   <section v-if="postResult?.review" class="eval-card score-review">
     <h2>
-      {{ postResult.review.length ? 'Soal posttest yang perlu ditinjau' : 'Semua jawaban posttest benar. Hebat!' }}
+      {{
+        postResult.review.length
+          ? 'Soal posttest yang perlu ditinjau'
+          : 'Semua jawaban pengetahuan posttest benar. Hebat!'
+      }}
     </h2>
     <article v-for="item in postResult.review" :key="item.number">
       <h3>{{ item.number }}. {{ item.title }}</h3>
@@ -68,6 +79,15 @@ const scores = computed(() => [
   },
   { label: 'Posttest', score: postScore.value, detail: postResult.value },
 ]);
+const attitudeChange = computed(() => {
+  const versions = props.learning.assessmentVersions;
+  const preVersion = props.learning.submissions?.pretest?.instrumentVersion ?? versions?.pretest;
+  const postVersion = props.learning.submissions?.posttest?.instrumentVersion ?? versions?.posttest;
+  if (!preVersion || preVersion !== postVersion) return null;
+  const pre = scores.value[0]?.detail?.attitudeScore;
+  const post = postResult.value?.attitudeScore;
+  return pre != null && post != null ? post - pre : null;
+});
 const difference = computed(() =>
   !props.preview && props.learning.pre != null && postScore.value != null ? postScore.value - props.learning.pre : null,
 );

@@ -21,7 +21,7 @@ beforeEach(() => {
 });
 describe('cloud domain services', () => {
   it('fetches every page and rejects cursor loops without returning partial data', async () => {
-    const page = { people: [], serverNow: '2026-12-13T00:00:00Z', scheduleEditsAllowed: false };
+    const page = { people: [], serverNow: '2026-12-13T00:00:00Z', posttestSettings: { immediate: true, revision: 0 }, scheduleEditsAllowed: false };
     mocks.get
       .mockResolvedValueOnce({ ...page, people: [{ id: 'a' }], cursor: 'a' })
       .mockResolvedValueOnce({ ...page, people: [{ id: 'b' }], cursor: null });
@@ -53,7 +53,7 @@ describe('cloud domain services', () => {
   it('rejects pagination if the session changes between pages', async () => {
     mocks.get.mockImplementationOnce(async () => {
       mocks.auth.currentUser = { uid: 'other-admin' };
-      return { people: [], cursor: 'a', serverNow: '', scheduleEditsAllowed: false };
+      return { people: [], cursor: 'a', serverNow: '', posttestSettings: { immediate: true, revision: 0 }, scheduleEditsAllowed: false };
     });
     await expect(participantService.listAll()).rejects.toMatchObject({ code: 'SESSION_CHANGED' });
     expect(mocks.get).toHaveBeenCalledTimes(1);

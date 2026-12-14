@@ -1,6 +1,6 @@
 import ExcelJS from 'exceljs';
 
-import type { AssessmentType } from '@/services/assessments';
+import { knowledgeOnlyVersion, type AssessmentType } from '@/services/assessments';
 import { learningContent, type Participant } from '@/services/learning';
 
 const navy = '263653';
@@ -96,9 +96,6 @@ export async function createParticipantWorkbook(
     'Waktu modul selesai (WIB)',
     'Video selesai',
     'Waktu video selesai (WIB)',
-    'E-poster selesai',
-    'Waktu e-poster selesai (WIB)',
-    'Bukti e-poster',
     'Simulasi',
     'Waktu keputusan simulasi (WIB)',
     'Halaman buku terakhir',
@@ -108,7 +105,12 @@ export async function createParticipantWorkbook(
     'Misi selesai',
     'Nomor misi selesai',
   ];
-  setTableLayout(summary, 'Rekap Data Peserta', summaryHeaders.map((_, index) => (index < 3 ? 24 : 19)), exportedAt);
+  setTableLayout(
+    summary,
+    'Rekap Data Peserta',
+    summaryHeaders.map((_, index) => (index < 3 ? 24 : 19)),
+    exportedAt,
+  );
   addHeader(summary, summaryHeaders);
   addBodyRows(
     summary,
@@ -126,18 +128,11 @@ export async function createParticipantWorkbook(
         learning.submissions.posttest?.knowledgeScore ?? learning.post,
         learning.submissions.posttest?.attitudeScore ?? null,
         formatWib(learning.submissions.posttest?.submittedAt),
-        formatWib(learning.schedule),
+        learning.immediatePosttest ? 'Tanpa jeda' : formatWib(learning.schedule),
         learning.media.module ? 'Ya' : 'Belum',
         formatWib(learning.mediaConfirmedAt.module),
         learning.media.video ? 'Ya' : 'Belum',
         formatWib(learning.mediaConfirmedAt.video),
-        learning.media.poster ? 'Ya' : 'Belum',
-        formatWib(learning.mediaConfirmedAt.poster),
-        learning.posterCompletion === 'demo-placeholder'
-          ? 'Placeholder demo'
-          : learning.media.poster
-            ? 'Instrumen sebelumnya'
-            : '',
         learning.ai === 'completed' ? 'Selesai' : learning.ai === 'skipped' ? 'Dilewati' : 'Belum dipilih',
         formatWib(learning.aiDecidedAt),
         progress?.page ?? null,
@@ -153,7 +148,8 @@ export async function createParticipantWorkbook(
   const answers = workbook.addWorksheet('Jawaban evaluasi');
   const types: AssessmentType[] = ['pretest', 'posttest'];
   const questionHeaders = learningContent.assessment.questions.map(
-    (question) => `P${String(question.number).padStart(2, '0')} · ${question.section === 'knowledge' ? 'Pengetahuan' : 'Sikap'}`,
+    (question) =>
+      `P${String(question.number).padStart(2, '0')} · ${question.section === 'knowledge' ? 'Pengetahuan' : 'Sikap'}`,
   );
   const answerHeaders = [
     'UID',
@@ -170,7 +166,12 @@ export async function createParticipantWorkbook(
     'Sumber waktu',
     ...questionHeaders,
   ];
-  setTableLayout(answers, 'Rincian Jawaban Evaluasi', answerHeaders.map((_, index) => (index < 3 ? 24 : index < 12 ? 20 : 34)), exportedAt);
+  setTableLayout(
+    answers,
+    'Rincian Jawaban Evaluasi',
+    answerHeaders.map((_, index) => (index < 3 ? 24 : index < 12 ? 20 : 34)),
+    exportedAt,
+  );
   addHeader(answers, answerHeaders);
   addBodyRows(
     answers,
@@ -193,7 +194,10 @@ export async function createParticipantWorkbook(
           formatWib(submission?.submittedAt),
           submission?.timestampSource ?? '',
           ...learningContent.assessment.questions.map((question, index) =>
-            currentInstrument ? (question.options[submission?.answers[index] ?? -1] ?? '') : '',
+            currentInstrument ||
+            (submission?.instrumentVersion === knowledgeOnlyVersion && question.section === 'knowledge')
+              ? (question.options[submission?.answers[index] ?? -1] ?? '')
+              : '',
           ),
         ];
       }),

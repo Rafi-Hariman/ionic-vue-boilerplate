@@ -42,7 +42,7 @@ export const useLearningStore = defineStore('learning', () => {
             Object.values(data.value.media).filter(Boolean).length +
             Number(data.value.ai !== 'pending') +
             Number(data.value.post !== null)) /
-            6) *
+            (learningContent.media.length + 3)) *
             100,
         )
       : 0,

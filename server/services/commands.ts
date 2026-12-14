@@ -1,9 +1,9 @@
-import { requireRespondent, type AuthContext } from '../auth/context.js';
+import { requireAdmin, requireRespondent, type AuthContext } from '../auth/context.js';
 import { parseLearningAction } from '../http/routes.js';
 import { text } from '../http/validation.js';
-import { participantRef, ensureParticipant } from '../repositories/participants.js';
+import { participantRef, ensureParticipant, readPosttestSettings } from '../repositories/participants.js';
 
-import { getParticipants, setSchedule } from './admin.js';
+import { getParticipants, setPosttestMode, setSchedule } from './admin.js';
 import { getLearning, envelope, mutateLearning } from './learning.js';
 import { syncProfile } from './profile.js';
 import { sendTurn, ensureSimulationFeedback } from './simulation.js';
@@ -16,6 +16,11 @@ export async function executeCommand(
   const action = text(body.action, 40);
   if (action === 'profile') return syncProfile(context);
   if (action === 'adminList') return getParticipants(context, body.cursor);
+  if (action === 'adminSettings') {
+    requireAdmin(context);
+    return readPosttestSettings();
+  }
+  if (action === 'posttestMode') return setPosttestMode(context, body);
   if (action === 'schedule') return setSchedule(context, body);
   requireRespondent(context);
   if (action === 'load') {

@@ -48,8 +48,6 @@ test('five tabs, responsive media, gates, and pretest submission', async ({ page
     .click();
   await expect(page.getByRole('button', { name: 'Sudah selesai' })).toBeDisabled();
   await page.getByRole('link', { name: 'Semua materi' }).click();
-  await page.getByRole('link').filter({ hasText: 'E-poster' }).filter({ hasText: 'Buka materi' }).click();
-  await expect(page.getByRole('heading', { name: 'E-poster belum tersedia' })).toBeVisible();
   await page.goto('/app/home');
   for (const width of [360, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });

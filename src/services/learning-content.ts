@@ -37,14 +37,6 @@ export const learningContent = {
       icon: 'video',
       color: 'mint',
     },
-    {
-      id: 'poster' as const,
-      title: 'E-poster',
-      detail: 'Lihat susunan e-poster sebelum materi lengkap tersedia.',
-      tag: 'Pratinjau',
-      icon: 'poster',
-      color: 'peach',
-    },
   ],
   units: [
     {
@@ -73,16 +65,9 @@ export const learningContent = {
       title: 'Dukungan dan tindak lanjut',
       subtitle: 'Menghubungkan pemahaman',
       body: 'Anda sudah mencapai unit terakhir. Tinjau kembali daftar isi sebelum mengonfirmasi bahwa modul selesai dibaca.',
-      points: ['Tinjau kembali pemahaman', 'Catat pertanyaan Anda', 'Lanjutkan ke video dan e-poster'],
+      points: ['Tinjau kembali pemahaman', 'Catat pertanyaan Anda', 'Lanjutkan ke video'],
     },
   ],
   assessment: assessmentInstrument,
   videos: learningVideos,
-  poster: {
-    kind: 'development-placeholder' as const,
-    title: 'Susunan e-poster',
-    description:
-      'Peneliti masih menyiapkan materi lengkap.',
-    sections: ['Area judul e-poster', 'Area materi visual dari peneliti', 'Area ringkasan dan sumber'],
-  },
 };

@@ -36,7 +36,7 @@ async function openChat(state: LearningState) {
 beforeEach(() => vi.resetAllMocks());
 
 describe('Firebase simulation page with a controlled HTTP client', () => {
-  const initial = () => ({ ...freshLearning(), pre: 0, media: { module: true, video: true, poster: true } });
+  const initial = () => ({ ...freshLearning(), pre: 0, media: { module: true, video: true } });
   const firstTurn = (message: string, lastTurnId: string | null = null): LearningState => ({
     ...initial(),
     scenario: 1,

@@ -20,7 +20,7 @@ export interface AssessmentSubmission {
   knowledgeCorrect: number;
   knowledgeTotal: number;
   knowledgeScore: number;
-  // Only historical submissions include the attitude scale.
+  // Earlier knowledge-only submissions have no attitude score.
   attitudeScore?: number;
   attitudeMin?: number;
   attitudeMax?: number;
@@ -114,17 +114,40 @@ const knowledge = [
   },
 ] as const;
 export const previousInstrumentVersion = 'tamara-development-knowledge-attitude-v1';
-const questions: readonly AssessmentQuestion[] = knowledge.map((q, i) => ({
-  id: 'knowledge-' + (i + 1),
-  section: 'knowledge',
-  number: i + 1,
-  title: q.title,
-  options: q.options,
-}));
+export const knowledgeOnlyVersion = 'tamara-knowledge-v2';
+const attitude = [
+  'Kekerasan seksual pada anak dapat terjadi tanpa kontak fisik.',
+  'Komunikasi terbuka dengan anak dapat melindungi anak dari kekerasan seksual.',
+  'Tubuh dan seksualitas sebaiknya tidak dibicarakan dengan anak karena tabu.',
+  'Perubahan perilaku anak yang mendadak perlu diperhatikan sebagai tanda adanya masalah.',
+  'Anak perlu diajarkan nama anatomi tubuh yang benar, termasuk alat kelamin.',
+  'Anak berhak menolak sentuhan yang tidak nyaman, termasuk dari orang dewasa.',
+  'Anak harus tetap memeluk atau mencium kerabat dewasa demi sopan santun, meskipun tidak mau.',
+  'Pendidikan seksual perlu disesuaikan dengan tahap perkembangan anak dan disampaikan melalui bermain, bernyanyi, dan bercerita.',
+  'Guru berperan penting sebagai pendidik dan fasilitator dalam melindungi anak dari kekerasan seksual.',
+  'Guru perlu mendengarkan dengan tenang tanpa menyalahkan dan melibatkan pihak berwenang ketika anak mengungkapkan kekerasan seksual.',
+];
+const questions: readonly AssessmentQuestion[] = [
+  ...knowledge.map((q, i): AssessmentQuestion => ({
+    id: 'knowledge-' + (i + 1),
+    section: 'knowledge',
+    number: i + 1,
+    title: q.title,
+    options: q.options,
+  })),
+  ...attitude.map((title, i): AssessmentQuestion => ({
+    id: 'attitude-' + (i + 1),
+    section: 'attitude',
+    number: i + 1,
+    title,
+    options: ['Sangat Setuju', 'Setuju', 'Tidak Setuju', 'Sangat Tidak Setuju'],
+  })),
+];
 export const assessmentInstrument = {
-  version: 'tamara-knowledge-v2',
+  version: 'tamara-knowledge-attitude-v3',
   developmentOnly: true,
   knowledgeCount: knowledge.length,
+  attitudeCount: attitude.length,
   questions,
 } as const;
 
@@ -139,7 +162,7 @@ export function answeredCount(answers: AssessmentAnswers): number {
 }
 export function createAssessmentSubmission(type: AssessmentType, answers: AssessmentAnswers): AssessmentSubmission {
   if (answeredCount(answers) !== questions.length || Object.keys(answers).length !== questions.length)
-    throw new Error('Jawab seluruh soal pengetahuan sebelum mengirim.');
+    throw new Error('Jawab seluruh soal pengetahuan dan pernyataan sikap sebelum mengirim.');
   const knowledgeCorrect = knowledge.filter((q, i) => answers[i] === q.correct).length;
   return {
     instrumentVersion: assessmentInstrument.version,
@@ -147,6 +170,13 @@ export function createAssessmentSubmission(type: AssessmentType, answers: Assess
     answers: { ...answers },
     submittedAt: new Date().toISOString(),
     timestampSource: 'device',
+    attitudeScore: attitude.reduce((sum, _, i) => {
+      const choice = answers[knowledge.length + i]!;
+      const reversed = i + 1 === 3 || i + 1 === 7;
+      return sum + (reversed ? choice + 1 : 4 - choice);
+    }, 0),
+    attitudeMin: attitude.length,
+    attitudeMax: attitude.length * 4,
     knowledgeCorrect,
     knowledgeTotal: knowledge.length,
     knowledgeScore: Math.round((knowledgeCorrect / knowledge.length) * 100),
@@ -154,12 +184,18 @@ export function createAssessmentSubmission(type: AssessmentType, answers: Assess
 }
 
 export interface AssessmentResult {
+  attitudeScore?: number;
   correct: number;
   total: number;
   review: { number: number; title: string; correctAnswer: string }[] | null;
 }
 export function assessmentResult(submission: AssessmentSubmission | null): AssessmentResult | null {
-  if (!submission || ![assessmentInstrument.version, previousInstrumentVersion].includes(submission.instrumentVersion))
+  if (
+    !submission ||
+    ![assessmentInstrument.version, knowledgeOnlyVersion, previousInstrumentVersion].includes(
+      submission.instrumentVersion,
+    )
+  )
     return null;
   const review =
     submission.type === 'posttest' &&
@@ -172,6 +208,7 @@ export function assessmentResult(submission: AssessmentSubmission | null): Asses
         )
       : null;
   return {
+    ...(submission.attitudeScore != null ? { attitudeScore: submission.attitudeScore } : {}),
     correct: submission.knowledgeCorrect,
     total: submission.knowledgeTotal,
     review,

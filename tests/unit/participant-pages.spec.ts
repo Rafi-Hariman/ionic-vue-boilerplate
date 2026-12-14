@@ -17,6 +17,7 @@ vi.mock('@/stores/auth', () => ({ useAuthStore: () => ({ user: { id: 'participan
 vi.mock('@ionic/vue', () => ({
   onIonViewWillEnter: (enter: () => void) => enter(),
   onIonViewWillLeave: vi.fn(),
+  useIonRouter: () => ({ replace: vi.fn() }),
   IonIcon: { template: '<span />' },
   alertController: {},
 }));
@@ -24,7 +25,7 @@ vi.mock('@/components/v3/PageFrame.vue', () => ({ default: { template: '<main><s
 
 function setup(path: string) {
   route.path = path;
-  const learning = { ...freshLearning(), pre: 0, media: { module: true, video: true, poster: true }, ai: 'skipped' };
+  const learning = { ...freshLearning(), pre: 0, media: { module: true, video: true }, ai: 'skipped' };
   api.get.mockResolvedValue({
     learning,
     serverNow: new Date().toISOString(),
@@ -63,11 +64,20 @@ describe('Firebase participant progress', () => {
       expect(page.get('.pq-pill').text()).toBe('1 terjawab');
       await page.get('.pq-pri').trigger('click');
       await flushPromises();
-      expect(page.get('.pq-prog').attributes('aria-valuenow')).toBe('2');
+      expect(page.get('.pq-prog').attributes('aria-valuenow')).toBe('1');
       expect(document.activeElement).toBe(page.get('legend').element);
       await page.get('.pq-sec2').trigger('click');
       await flushPromises();
       expect(page.get('.pq-fade').classes()).toContain('pq-back');
+      const numbers = page.findAll('.pq-numbers button');
+      expect(numbers).toHaveLength(20);
+      await numbers[16]!.trigger('click');
+      await flushPromises();
+      expect(page.get('legend').text()).toContain('kerabat dewasa');
+      expect(page.text()).not.toContain('(U)');
+      expect(page.text()).toContain('Sangat Tidak Setuju');
+      await numbers[0]!.trigger('click');
+      await flushPromises();
       expect(page.get<HTMLInputElement>('input[value="1"]').element.checked).toBe(true);
       expect(document.activeElement).toBe(page.get('legend').element);
     } finally {
@@ -82,22 +92,35 @@ describe('Firebase participant progress', () => {
     expect(page.get('.home-card.active[aria-current="step"] h3').text()).toBe('Posttest');
     page.unmount();
   });
-  it('preserves the schedule gate when a participant follows a posttest preview URL', async () => {
+  it('opens the real posttest after prerequisites without an admin schedule', async () => {
     const page = mount(TestPage, { props: { type: 'posttest' }, global: setup('/app/posttest') });
     await flushPromises();
-    expect(page.text()).toContain('Jadwal belum ditentukan');
-    expect(page.text()).not.toContain('Mulai posttest');
+    expect(page.text()).not.toContain('Jadwal belum ditentukan');
+    expect(page.text()).toContain('Mulai posttest');
     page.unmount();
   });
   it('scores exactly ten knowledge questions with the supplied answer key', () => {
-    const answers = [1, 2, 3, 0, 3, 1, 0, 2, 2, 0];
-    expect(assessmentInstrument.questions).toHaveLength(10);
+    const answers = [1, 2, 3, 0, 3, 1, 0, 2, 2, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0];
+    expect(assessmentInstrument.questions).toHaveLength(20);
     for (const type of ['pretest', 'posttest'] as const) {
-      expect(() => createAssessmentSubmission(type, answers.slice(0, 9))).toThrow();
+      expect(() => createAssessmentSubmission(type, answers.slice(0, 19))).toThrow();
       expect(() => createAssessmentSubmission(type, [...answers, 1])).toThrow();
       const result = createAssessmentSubmission(type, answers);
       expect(result.knowledgeScore).toBe(100);
-      expect(result).not.toHaveProperty('attitudeScore');
+      expect(result.attitudeScore).toBe(40);
+      expect(assessmentResult(result)?.attitudeScore).toBe(40);
+      expect(
+        createAssessmentSubmission(
+          type,
+          answers.map((n) => 3 - n),
+        ).attitudeScore,
+      ).toBe(10);
+      expect(
+        createAssessmentSubmission(
+          type,
+          answers.map(() => 0),
+        ).attitudeScore,
+      ).toBe(34);
       if (type === 'posttest') expect(assessmentResult(result)?.review).toEqual([]);
     }
   });

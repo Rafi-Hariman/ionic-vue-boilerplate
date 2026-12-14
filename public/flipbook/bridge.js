@@ -80,13 +80,6 @@
             state[mission] = 1;
             $('#toc' + mission).classList.add('done');
           });
-          var allMissions = [1, 2, 3, 4, 5].every(function (mission) {
-            return state[mission];
-          });
-          $('#cert').classList.toggle('lock', !allMissions);
-          if (allMissions) {
-            $('#cs').textContent = 'Selamat! Kamu resmi menjadi Guru Penjaga.';
-          } else $('#cs').textContent = 'Selesaikan semua misi untuk membuka sertifikat.';
           go(p.page - 1);
           restoring = false;
         }
@@ -95,8 +88,6 @@
     };
     send('ready', { total: PG.length });
   });
-  $('#fin').classList.add('completion-action');
-  $('#fin').textContent = 'Konfirmasi selesai membaca';
   $('#fin').onclick = function () {
     if (cur !== PG.length - 1) return;
     progress();

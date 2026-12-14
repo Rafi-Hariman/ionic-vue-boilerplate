@@ -8,17 +8,18 @@ import {
 } from './assessments.js';
 import { parseFlipbookProgress, type FlipbookProgress, type FlipbookSession } from './flipbook.js';
 
-export type MediaKind = 'module' | 'video' | 'poster';
+export type MediaKind = 'module' | 'video';
 export interface LearningState {
   pre: number | null;
   post: number | null;
   media: Record<MediaKind, boolean>;
   ai: 'pending' | 'skipped' | 'completed';
   schedule: string;
+  immediatePosttest?: boolean;
+  posttestStarted?: boolean;
   drafts: Record<string, Record<number, number>>;
   draftInstrumentVersion: string;
   submissions: Record<AssessmentType, AssessmentSubmission | null>;
-  posterCompletion: 'demo-placeholder' | null;
   chat: { role: 'user' | 'assistant'; text: string }[];
   scenario: number | null;
   flipbook: FlipbookSession | null;
@@ -55,13 +56,12 @@ export function freshLearning(): LearningState {
   return {
     pre: null,
     post: null,
-    media: { module: false, video: false, poster: false },
+    media: { module: false, video: false },
     ai: 'pending',
     schedule: '',
     drafts: { pretest: {}, posttest: {} },
     draftInstrumentVersion: assessmentInstrument.version,
     submissions: { pretest: null, posttest: null },
-    posterCompletion: null,
     chat: [],
     scenario: null,
     flipbook: null,
@@ -71,21 +71,30 @@ export function freshLearning(): LearningState {
   };
 }
 export function allMediaDone(state: LearningState): boolean {
-  return state.pre !== null && Object.values(state.media).every(Boolean);
+  return state.pre !== null && state.media.module && state.media.video;
 }
 export function newPractice(state: LearningState, practiceId: string): LearningState {
   return { ...state, practiceId, chat: [], scenario: null, simulationFeedback: null, lastTurnId: null };
 }
 export function readyForSchedule(state: LearningState): boolean {
-  return allMediaDone(state) && state.ai !== 'pending';
+  return allMediaDone(state) && (state.ai === 'completed' || state.ai === 'skipped');
+}
+export interface PosttestSettings {
+  immediate: boolean;
+  revision: number;
+}
+export const defaultPosttestSettings: PosttestSettings = { immediate: true, revision: 0 };
+
+export function applyPosttestSettings(state: LearningState, settings: Pick<PosttestSettings, 'immediate'>): void {
+  state.immediatePosttest = settings.immediate;
+  const decision = Date.parse(state.aiDecidedAt ?? '');
+  if (Number.isFinite(decision)) state.schedule = new Date(decision + 7 * 86400000).toISOString();
 }
 export function posttestAvailable(state: LearningState, now: number): boolean {
-  return (
-    readyForSchedule(state) &&
-    !!state.schedule &&
-    Number.isFinite(Date.parse(state.schedule)) &&
-    Date.parse(state.schedule) <= now
-  );
+  if (!readyForSchedule(state)) return false;
+  return state.posttestStarted === true ||
+    (state.immediatePosttest ?? defaultPosttestSettings.immediate) ||
+    Date.parse(state.schedule) <= now;
 }
 export type LearningAction =
   | {
@@ -122,7 +131,14 @@ export function applyLearningAction(
       throw new Error('Jawaban final tidak dapat diubah.');
     }
     if (input.type === 'posttest' && !posttestAvailable(state, now))
-      throw new Error('Jadwal atau syarat posttest belum terpenuhi. Muat ulang status.');
+      throw new Error('Posttest belum tersedia. Muat ulang status.');
+    state.assessmentVersions = {
+      pretest: null,
+      posttest: null,
+      ...state.assessmentVersions,
+      [input.type]: assessmentInstrument.version,
+    };
+    if (input.type === 'posttest') state.posttestStarted = true;
     if (input.action === 'startAssessment') return state;
     if (input.action === 'answer') {
       if (!isValidAssessmentAnswer(input.index, input.answer)) throw new Error('Pilihan jawaban tidak valid.');
@@ -152,14 +168,13 @@ export function applyLearningAction(
         throw new Error('Capai halaman terakhir sebelum mengonfirmasi.');
     }
     if (input.action === 'complete') {
-      if (!['module', 'video', 'poster'].includes(input.kind) || input.confirmed !== true)
+      if (!['module', 'video'].includes(input.kind) || input.confirmed !== true)
         throw new Error('Konfirmasi media tidak valid.');
       state.media[input.kind] = true;
       state.mediaConfirmedAt[input.kind] ??= at;
-      if (input.kind === 'poster') state.posterCompletion = 'demo-placeholder';
     }
   } else {
-    if (!allMediaDone(state)) throw new Error('Selesaikan ketiga materi terlebih dahulu.');
+    if (!allMediaDone(state)) throw new Error('Selesaikan kedua materi terlebih dahulu.');
     const decision = input.action === 'simulationSkip' ? 'skipped' : 'completed';
     if (state.ai !== 'pending') {
       if (state.ai === decision) return state;
@@ -169,6 +184,7 @@ export function applyLearningAction(
       throw new Error('Selesaikan tiga giliran percakapan terlebih dahulu.');
     state.ai = decision;
     state.aiDecidedAt = at;
+    applyPosttestSettings(state, { immediate: state.immediatePosttest ?? defaultPosttestSettings.immediate });
   }
   return state;
 }

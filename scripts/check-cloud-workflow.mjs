@@ -68,10 +68,10 @@ try {
     const second = (await db.doc(`assessments/${uid}/attempts/${type}`).get()).data();
     assert.equal(first.completedAt.toMillis(), second.completedAt.toMillis());
     assert.equal(second.submission.timestampSource, 'server');
-    console.log(`Firebase ${type}: PASS (10 answers, final, retry).`);
+    console.log(`Firebase ${type}: PASS (20 answers, final, retry).`);
   }
   await assessment('pretest');
-  for (const kind of ['module', 'video', 'poster'])
+  for (const kind of ['module', 'video'])
     await executeCommand(respondent, {
       action: 'complete',
       kind,
@@ -97,20 +97,7 @@ try {
   const simulation = (await db.doc(`simulationAttempts/${uid}/attempts/current`).get()).data();
   assert.ok(simulation.feedback.summary.length);
   assert.ok(simulation.completedAt instanceof Timestamp);
-  const value =
-    new Date(Math.ceil((Date.now() + 2000) / 60000) * 60000 + 7 * 3600000).toISOString().slice(0, 19) + '+07:00';
-  await executeCommand(admin, { action: 'schedule', uid, value, expectedSchedule: '' });
-  await assert.rejects(() =>
-    executeCommand(respondent, {
-      action: 'startAssessment',
-      type: 'posttest',
-      instrumentVersion: assessmentInstrument.version,
-    }),
-  );
-  console.log('Firebase admin schedule: PASS; posttest locked before scheduled time.');
-  const remaining = Date.parse(value) - Date.now() + 100;
-  console.log(`Waiting ${Math.max(0, Math.ceil(remaining / 1000))} seconds for the real schedule.`);
-  if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
+  // Sempro participants can proceed without an admin schedule.
   await assessment('posttest');
   const state = await executeCommand(respondent, { action: 'load' });
   assert.equal(state.learning.scoresRedacted, false);

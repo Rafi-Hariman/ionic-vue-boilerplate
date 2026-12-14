@@ -1,7 +1,11 @@
-import { assessmentInstrument, previousInstrumentVersion } from '../../shared/assessments';
+import { assessmentInstrument, knowledgeOnlyVersion, previousInstrumentVersion } from '../../shared/assessments';
+export { defaultPosttestSettings, posttestAvailable, type PosttestSettings } from '../../shared/learning';
 import { flipbookPageCount } from '../../shared/content';
 import {
   applyLearningAction,
+  applyPosttestSettings,
+  defaultPosttestSettings,
+  type PosttestSettings,
   freshLearning,
   newPractice,
   allMediaDone,
@@ -24,6 +28,14 @@ export type { MediaKind, LearningState, Participant } from '../../shared/learnin
 export { simulationScenarios, newPractice } from '../../shared/learning';
 export { learningContent } from './learning-content';
 const key = 'tamara:participants:v3';
+const modeKey = 'tamara:posttest-mode';
+function demoSettings(): PosttestSettings {
+  const saved = storageService.read(modeKey);
+  if (saved && typeof saved === 'object' && 'immediate' in saved && typeof saved.immediate === 'boolean'
+    && 'revision' in saved && typeof saved.revision === 'number')
+    return { immediate: saved.immediate, revision: saved.revision };
+  return { ...defaultPosttestSettings };
+}
 let designState = freshLearning();
 let designPath = '';
 export function prepareDesignPreview(path: string): void {
@@ -32,13 +44,13 @@ export function prepareDesignPreview(path: string): void {
   designState = {
     ...freshLearning(),
     pre: path === '/app/pretest' ? null : 80,
-    media: { module: true, video: true, poster: true },
+    media: { module: true, video: true },
     schedule: '2020-01-01T00:00:00+07:00',
     ai: path === '/app/simulation' ? 'pending' : 'skipped',
     post: path === '/app/results' ? 90 : null,
   };
   const media = path.split('/').pop();
-  if (path.startsWith('/app/materials/') && (media === 'module' || media === 'video' || media === 'poster'))
+  if (path.startsWith('/app/materials/') && (media === 'module' || media === 'video'))
     designState.media[media] = false;
 }
 const fixtures: Participant[] = [
@@ -46,7 +58,7 @@ const fixtures: Participant[] = [
     id: 'sample-rina',
     name: 'Rina Pratiwi',
     email: 'rina@example.test',
-    learning: { ...freshLearning(), pre: 67, media: { module: true, video: true, poster: true }, ai: 'skipped' },
+    learning: { ...freshLearning(), pre: 67, media: { module: true, video: true }, ai: 'skipped' },
   },
   {
     id: 'sample-dewi',
@@ -56,7 +68,7 @@ const fixtures: Participant[] = [
       ...freshLearning(),
       pre: 67,
       post: 100,
-      media: { module: true, video: true, poster: true },
+      media: { module: true, video: true },
       ai: 'completed',
     },
   },
@@ -83,8 +95,11 @@ function readDemo(): DemoParticipant[] {
   )
     throw new Error('Data di perangkat ini tidak valid. Hubungi admin.');
   const people = stored as DemoParticipant[];
+  const settings = demoSettings();
   for (const { learning } of people) {
-    if (learning.draftInstrumentVersion !== previousInstrumentVersion) continue;
+    applyPosttestSettings(learning, settings);
+    learning.media = { module: learning.media.module, video: learning.media.video };
+    if (![previousInstrumentVersion, knowledgeOnlyVersion].includes(learning.draftInstrumentVersion)) continue;
     learning.draftInstrumentVersion = assessmentInstrument.version;
     for (const type of ['pretest', 'posttest'] as const) {
       if (learning.submissions[type]) continue;
@@ -99,6 +114,7 @@ function writeDemo(people: Participant[]): void {
   storageService.write(key, people);
 }
 function envelope(learning: LearningState): LearningEnvelope {
+  applyPosttestSettings(learning, demoSettings());
   return {
     learning: structuredClone(learning),
     serverNow: new Date().toISOString(),
@@ -131,6 +147,7 @@ export const learningService = {
   },
   async mutate(id: string, action: LearningAction): Promise<LearningEnvelope> {
     if (runtimeConfig.designPreview) {
+      applyPosttestSettings(designState, demoSettings());
       designState = applyLearningAction(designState, action, Date.now(), flipbookPageCount);
       return envelope(designState);
     }
@@ -234,12 +251,23 @@ export const learningService = {
     }
     return updateDemo(id, update);
   },
-  async list(): Promise<{ people: Participant[]; scheduleEditsAllowed: boolean; serverNow: string }> {
-    if (runtimeConfig.designPreview)
-      return { people: structuredClone(fixtures), scheduleEditsAllowed: true, serverNow: new Date().toISOString() };
-    if (!runtimeConfig.cloud)
-      return { people: readDemo(), scheduleEditsAllowed: false, serverNow: new Date().toISOString() };
-    return participantService.listAll();
+  async list() {
+    if (runtimeConfig.cloud) return participantService.listAll();
+    const posttestSettings = demoSettings();
+    const people = runtimeConfig.designPreview ? structuredClone(fixtures) : readDemo();
+    for (const person of people) applyPosttestSettings(person.learning, posttestSettings);
+    return { people, posttestSettings, scheduleEditsAllowed: !posttestSettings.immediate, serverNow: new Date().toISOString() };
+  },
+  async getPosttestMode(): Promise<PosttestSettings> {
+    return runtimeConfig.cloud ? participantService.getPosttestMode() : demoSettings();
+  },
+  async setPosttestMode(input: PosttestSettings): Promise<PosttestSettings> {
+    if (runtimeConfig.cloud) return participantService.setPosttestMode(input);
+    const current = demoSettings();
+    if (current.revision !== input.revision) throw new Error('Mode berubah. Perbarui data sebelum mencoba lagi.');
+    const next = { immediate: input.immediate, revision: current.revision + 1 };
+    storageService.write(modeKey, next);
+    return next;
   },
   async schedule(id: string, value: string, expectedSchedule: string): Promise<Participant> {
     if (runtimeConfig.designPreview) {
@@ -253,7 +281,9 @@ export const learningService = {
     const person = people.find((p) => p.id === id);
     if (!person || !readyForSchedule(person.learning) || person.learning.post !== null)
       throw new Error('Peserta belum siap atau posttest sudah selesai.');
-    if ((person.learning.assessmentRevisions?.posttest ?? 0) > 0)
+    if (person.learning.immediatePosttest || person.learning.aiDecidedAt)
+      throw new Error('Akses posttest sudah diatur otomatis.');
+    if (person.learning.posttestStarted || (person.learning.assessmentRevisions?.posttest ?? 0) > 0)
       throw new Error('Post-test sudah dimulai. Jadwal tidak dapat diubah.');
     if (person.learning.schedule !== expectedSchedule) throw new Error('Jadwal berubah. Muat ulang data.');
     if (!Number.isFinite(Date.parse(value))) throw new Error('Tanggal dan waktu tidak valid.');

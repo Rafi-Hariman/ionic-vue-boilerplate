@@ -1,5 +1,12 @@
 <template>
-  <IonMenu class="side-menu" :content-id="contentId" :menu-id="`${role}-menu`" :swipe-gesture="false" type="reveal">
+  <IonMenu
+    class="side-menu"
+    :class="{ 'side-menu--admin': role === 'admin' }"
+    :content-id="contentId"
+    :menu-id="`${role}-menu`"
+    :swipe-gesture="false"
+    type="reveal"
+  >
     <IonContent>
       <aside class="side-content" :class="{ 'side-content--admin': role === 'admin' }" aria-label="Sidebar">
         <header>
@@ -66,7 +73,6 @@ const learningLinks = [
   { path: '/app/pretest', label: 'Pretest' },
   { path: '/app/materials/module', label: 'Modul interaktif' },
   { path: '/app/materials/video', label: 'Video' },
-  { path: '/app/materials/poster', label: 'E-poster' },
   { path: '/app/simulation', label: 'Simulasi AI' },
   { path: '/app/posttest', label: 'Posttest' },
 ];
@@ -174,6 +180,11 @@ ion-icon {
 }
 @media (max-width: 991px) {
   .side-menu {
+    display: none;
+  }
+}
+@media (max-width: 1199px) {
+  .side-menu--admin {
     display: none;
   }
 }

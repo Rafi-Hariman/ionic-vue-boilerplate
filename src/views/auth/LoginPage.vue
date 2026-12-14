@@ -8,11 +8,10 @@
             <span>{{ appConfig.name }}</span>
           </div>
           <h1 id="welcome-title">Belajar untuk <span>melindungi anak.</span></h1>
-          <p class="login-lead">Pelajari materi perlindungan anak lewat modul, video, dan e-poster. Belajar bertahap, mendampingi dengan peduli.</p>
+          <p class="login-lead">Pelajari materi perlindungan anak lewat modul dan video. Belajar bertahap, mendampingi dengan peduli.</p>
           <ul class="login-tiles" aria-label="Isi pembelajaran">
             <li class="login-tile login-tile-module"><span class="login-tile-icon"><IonIcon :icon="bookOutline" /></span><span class="login-tile-step">01</span><div><h2>Modul bertahap</h2><p>Materi dibuka satu tahap demi satu tahap.</p></div></li>
             <li class="login-tile login-tile-video"><span class="login-tile-icon"><IonIcon :icon="playOutline" /></span><span class="login-tile-step">02</span><div><h2>Video pendamping</h2><p>Contoh mendampingi anak dengan peduli.</p></div></li>
-            <li class="login-tile login-tile-poster"><span class="login-tile-icon"><IonIcon :icon="documentTextOutline" /></span><span class="login-tile-step">03</span><div><h2>E-poster</h2><p>Ringkasan visual untuk kelas dan ruang guru.</p></div></li>
           </ul>
         </section>
         <section class="welcome-panel" aria-labelledby="login-title">
@@ -83,7 +82,7 @@ import {
   onIonViewWillEnter,
   useIonRouter,
 } from '@ionic/vue';
-import { alertCircleOutline, arrowForwardOutline, bookOutline, documentTextOutline, heartOutline, informationCircleOutline, lockClosedOutline, playOutline } from 'ionicons/icons';
+import { alertCircleOutline, arrowForwardOutline, bookOutline, heartOutline, informationCircleOutline, lockClosedOutline, playOutline } from 'ionicons/icons';
 import { ref } from 'vue';
 import { runtimeConfig } from '@/config/runtime';
 import { appConfig } from '@/config/app';

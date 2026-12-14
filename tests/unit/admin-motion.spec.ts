@@ -5,9 +5,10 @@ import { freshLearning } from '../../shared/learning';
 
 import AdminPage from '@/views/v3/AdminPage.vue';
 
-const list = vi.hoisted(() => vi.fn());
+const { list, getPosttestMode, setPosttestMode, create } = vi.hoisted(() => ({ list: vi.fn(), getPosttestMode: vi.fn(), setPosttestMode: vi.fn(), create: vi.fn() }));
 vi.mock('@/services/learning', () => ({
-  learningService: { list },
+  learningService: { list, getPosttestMode, setPosttestMode },
+  posttestAvailable: () => false,
   learningContent: { assessment: { questions: [] } },
   simulationScenarios: [],
 }));
@@ -27,13 +28,40 @@ vi.mock('@ionic/vue', () => {
     IonContent: slot,
     onIonViewWillEnter: (enter: () => void) => enter(),
     onIonViewWillLeave: vi.fn(),
-    alertController: {},
+    alertController: { create },
   };
 });
 
 describe('Admin loading and transitions', () => {
+  it('keeps the same settings switch through both mode changes and a failed save', async () => {
+    list.mockClear();
+    getPosttestMode.mockResolvedValueOnce({ immediate: true, revision: 0 });
+    create.mockResolvedValue({
+      present: async () => undefined,
+      onDidDismiss: async () => ({ role: 'confirm' }),
+    });
+    setPosttestMode
+      .mockResolvedValueOnce({ immediate: false, revision: 1 })
+      .mockResolvedValueOnce({ immediate: true, revision: 2 })
+      .mockRejectedValueOnce(new Error('Gagal menyimpan'));
+    const wrapper = mount(AdminPage, { props: { page: 'settings' } });
+    await flushPromises();
+    const toggle = wrapper.get('[role="switch"]');
+    expect(toggle.attributes('aria-label')).toBe('Mode Demo');
+    expect(wrapper.find('.tamara-admin-stat-grid').exists()).toBe(false);
+    for (const checked of ['false', 'true', 'true']) {
+      await toggle.trigger('click');
+      await flushPromises();
+      expect(wrapper.get('[role="switch"]').element).toBe(toggle.element);
+      expect(toggle.attributes('aria-checked')).toBe(checked);
+      expect(toggle.attributes('disabled')).toBeUndefined();
+    }
+    expect(wrapper.get('[role="alert"]').text()).toContain('Gagal menyimpan');
+    expect(list).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
   it.each(['overview', 'results'])('shows the %s skeleton only while pending', async (page) => {
-    list.mockResolvedValueOnce({ people: [] });
+    list.mockResolvedValueOnce({ people: [], posttestSettings: { immediate: true, revision: 0 } });
     const wrapper = mount(AdminPage, { props: { page } });
     expect(
       wrapper.findAll(page === 'overview' ? '.admin-skeleton .tamara-admin-stat' : '.admin-skeleton .row'),
@@ -41,6 +69,7 @@ describe('Admin loading and transitions', () => {
     expect(wrapper.get('[role="status"]').text()).toContain('Memuat data peserta');
     await flushPromises();
     expect(wrapper.find('.admin-skeleton').exists()).toBe(false);
+    expect(wrapper.find('[role="switch"]').exists()).toBe(false);
     expect(wrapper.text()).toContain(page === 'overview' ? 'Belum ada data peserta' : 'Belum ada hasil peserta');
     wrapper.unmount();
   });
@@ -48,6 +77,7 @@ describe('Admin loading and transitions', () => {
     list
       .mockRejectedValueOnce(new Error('Gagal memuat'))
       .mockResolvedValueOnce({
+        posttestSettings: { immediate: true, revision: 0 },
         people: [{ id: '1', name: 'Peserta', email: 'test@example.test', learning: freshLearning() }],
       });
     const wrapper = mount(AdminPage, { props: { page: 'results' } });
